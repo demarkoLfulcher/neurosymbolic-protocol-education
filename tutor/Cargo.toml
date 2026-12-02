@@ -1,0 +1,25 @@
+[package]
+name = "cpsa-tutor"
+version = "0.1.0"
+edition = "2021"
+description = "A neurosymbolic study assistant for cryptographic protocol analysis with CPSA"
+license = "MIT OR Apache-2.0"
+rust-version = "1.82"
+
+[lib]
+name = "cpsa_tutor"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cpsa-tutor"
+path = "src/bin/cpsa-tutor.rs"
+
+[features]
+default = ["deepseek"]
+deepseek = ["spore-translator/deepseek"]
+
+[dependencies]
+spore-translator = { path = "../translator", default-features = false }
+cpsa-z3-checker = { path = "../z3-checker" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

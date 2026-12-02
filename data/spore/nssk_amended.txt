@@ -1,0 +1,35 @@
+ 
+ // Amended Needham Schroeder Symmetric Key 
+  
+ A, B, S :         principal        
+ Na, Nb :          number           
+ Kas, Kbs, Kab :   key              
+ dec :             number -> number 
+  
+  
+ 1.   A -> B  :   A                                
+ 2.   B -> A  :   {A, Nb}Kbs                       
+ 3.   A -> S  :   A, B, Na, {A, Nb}Kbs             
+ 4.   S -> A  :   {Na, B, Kab, {Kab, Nb, A}Kbs}Kas 
+ 5.   A -> B  :   {Kab, Nb, A}Kbs                  
+ 6.   B -> A  :   {Nb}Kab                          
+ 7.   A -> B  :   {dec(Nb)}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ A and B should be assured that Kab is fresh; B's nonce Nb, now included in
+ the ticket from S, lets B check freshness.
+ A and B authenticate each other.
+  
+ // Claimed attacks 
+ None known. Needham and Schroeder (1987) amended the protocol to remove the
+ Denning-Sacco replay.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

@@ -1,0 +1,43 @@
+ 
+ // CCITT X.509 (3) 
+  
+ A, B :     principal                  
+ Na, Nb :   nonce                      
+ Ta, Tb :   timestamp                  
+ Ya, Yb :   userdata                   
+ Xa, Xb :   userdata                   
+ PK, SK :   principal -> key (keypair) 
+  
+  
+ 1.   A -> B  :   A, {Ta, Na, B, Xa, {Ya}PK(B)}SK(A)     
+ 2.   B -> A  :   B, {Tb, Nb, A, Na, Xb, {Yb}PK(A)}SK(B) 
+ 3.   A -> B  :   A, {Nb}SK(A) 
+  
+ // Requirements 
+ Mutual authentication: B should be assured that message 1 was created by A
+ for B; A should be assured that message 2 was created by B in reply to
+ message 1 (Na); B should be assured that message 3 was created by A in reply
+ to message 2 (Nb).
+ Ya and Yb must be known only by A and B.
+  
+ // Claimed attacks 
+ Replay attack (Burrows, Abadi, Needham 1989), valid when timestamps are not
+ checked, as the three-way version permits: message 3 does not contain B's
+ identity, so the intruder replays an old message 1 of A to B, then gets A to
+ sign B's nonce Nb in a run between A and I.
+  i.1   I(A) -> B    : A, {Ta, Na, B, Xa, {Ya}PK(B)}SK(A)    (replayed)
+  i.2   B    -> I(A) : B, {Tb, Nb, A, Na, Xb, {Yb}PK(A)}SK(B)
+  ii.1  A    -> I    : A, {Ta', Na', I, Xa', {Ya'}PK(I)}SK(A)
+  ii.2  I    -> A    : I, {Ti, Nb, A, Na', Xi, {Yi}PK(A)}SK(I)
+  ii.3  A    -> I    : A, {Nb}SK(A)
+  i.3   I(A) -> B    : A, {Nb}SK(A)
+ B believes A took part in run i.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

@@ -1,0 +1,35 @@
+ 
+ // Denning-Sacco shared key 
+  
+ A, B, S :         principal 
+ Kas, Kbs, Kab :   key       
+ T :               timestamp 
+  
+  
+ 1.   A -> S  :   A, B                           
+ 2.   S -> A  :   {B, Kab, T, {Kab, A, T}Kbs}Kas 
+ 3.   A -> B  :   {Kab,A, T}Kbs 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ B should be assured that Kab is fresh (timestamp T) and was issued by S for
+ use with A, which removes the replay of compromised keys in Needham-Schroeder
+ Symmetric Key.
+  
+ // Claimed attacks 
+ Multiplicity attack (Lowe 1997): B gets no proof that A is running the
+ protocol now. Within the validity window of T the intruder replays message 3
+ and B believes A has started two sessions.
+  i.3   A    -> B    : {Kab, A, T}Kbs
+  ii.3  I(A) -> B    : {Kab, A, T}Kbs
+ Remark: security depends on synchronised clocks; with clock skew, suppress-
+ replay attacks are possible (Gong 1992).
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

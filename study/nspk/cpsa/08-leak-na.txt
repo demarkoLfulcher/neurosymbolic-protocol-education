@@ -1,0 +1,86 @@
+(comment "CPSA 4.4.5")
+(comment "All input read from study/nspk/cpsa/08-leak-na.scm")
+(comment "Time limited to 30 seconds")
+(comment "Nonces checked first")
+
+(defprotocol nspk basic
+  (defrole alice
+    (vars (a b s name) (na nb text))
+    (trace (send (cat a b)) (recv (enc (pubk b) b (privk s)))
+      (send (enc na a (pubk b))) (recv (enc na nb (pubk a)))
+      (send (enc nb (pubk b))))
+    (uniq-orig na))
+  (defrole server
+    (vars (a b s name))
+    (trace (recv (cat a b)) (send (enc (pubk b) b (privk s)))))
+  (defrole bob
+    (vars (a b s name) (na nb text))
+    (trace (recv (enc na a (pubk b))) (send (cat b a))
+      (recv (enc (pubk a) a (privk s))) (send (enc na nb (pubk a)))
+      (recv (enc nb (pubk b))))
+    (uniq-orig nb))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton nspk
+  (vars (na nb text) (a b s name))
+  (defstrand alice 5 (na na) (nb nb) (a a) (b b) (s s))
+  (deflistener na)
+  (non-orig (privk a) (privk b) (privk s))
+  (uniq-orig na)
+  (traces
+    ((send (cat a b)) (recv (enc (pubk b) b (privk s)))
+      (send (enc na a (pubk b))) (recv (enc na nb (pubk a)))
+      (send (enc nb (pubk b)))) ((recv na) (send na)))
+  (label 0)
+  (unrealized (0 1) (0 3) (1 0))
+  (preskeleton)
+  (origs (na (0 2)))
+  (comment "Not a skeleton"))
+
+(defskeleton nspk
+  (vars (na nb text) (a b s name))
+  (defstrand alice 5 (na na) (nb nb) (a a) (b b) (s s))
+  (deflistener na)
+  (precedes ((0 2) (1 0)))
+  (non-orig (privk a) (privk b) (privk s))
+  (uniq-orig na)
+  (traces
+    ((send (cat a b)) (recv (enc (pubk b) b (privk s)))
+      (send (enc na a (pubk b))) (recv (enc na nb (pubk a)))
+      (send (enc nb (pubk b)))) ((recv na) (send na)))
+  (label 1)
+  (parent 0)
+  (unrealized (0 1) (0 3) (1 0))
+  (origs (na (0 2)))
+  (comment "1 in cohort - 1 not yet seen"))
+
+(defskeleton nspk
+  (vars (na nb nb-0 text) (a b s s-0 name))
+  (defstrand alice 5 (na na) (nb nb) (a a) (b b) (s s))
+  (deflistener na)
+  (defstrand bob 4 (na na) (nb nb-0) (a a) (b b) (s s-0))
+  (precedes ((0 2) (2 0)) ((2 3) (1 0)))
+  (non-orig (privk a) (privk b) (privk s))
+  (uniq-orig na nb-0)
+  (operation nonce-test (added-strand bob 4) na (1 0)
+    (enc na a (pubk b)))
+  (strand-map 0 1)
+  (traces
+    ((send (cat a b)) (recv (enc (pubk b) b (privk s)))
+      (send (enc na a (pubk b))) (recv (enc na nb (pubk a)))
+      (send (enc nb (pubk b)))) ((recv na) (send na))
+    ((recv (enc na a (pubk b))) (send (cat b a))
+      (recv (enc (pubk a) a (privk s-0)))
+      (send (enc na nb-0 (pubk a)))))
+  (label 2)
+  (parent 1)
+  (unrealized (0 1) (0 3) (1 0))
+  (dead)
+  (comment "empty cohort"))
+
+(comment "Nothing left to do")

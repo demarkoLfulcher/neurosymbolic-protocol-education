@@ -1,0 +1,36 @@
+ 
+ // Yahalom 
+  
+ A, B, S :         principal    
+ Na, Nb :          number fresh 
+ Kas, Kbs, Kab :   key          
+  
+ A knows :   A, B, S, Kas      
+ B knows :   B, S, Kbs         
+ S knows :   S, A, B, Kas, Kbs 
+  
+  
+ 1.   A -> B  :    A, Na                            
+ 2.   B -> S  :    B, {A, Na, Nb}Kbs                
+ 3.   S -> A  :    {B, Kab, Na, Nb}Kas, {A, Kab}Kbs 
+ 4.   A -> B  :    {A, Kab}Kbs, {Nb}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ A should be assured that Kab is fresh (Na) and is shared with B; B should be
+ assured that Kab is shared with A and that A has it ({Nb}Kab).
+  
+ // Claimed attacks 
+ None known in the typed model. Paulson proved secrecy of Kab and Nb in
+ Isabelle.
+ Remark: B's freshness guarantee on Kab is indirect (through {Nb}Kab), which
+ motivated the BAN, Lowe and Paulson variants.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

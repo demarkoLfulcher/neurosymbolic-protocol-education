@@ -1,0 +1,39 @@
+ 
+ // Otway Rees 
+  
+ A, B, S :         principal 
+ M, Na, Nb :       nonce     
+ Kas, Kbs, Kab :   key       
+  
+  
+ 1.   A -> B  :   M, A, B, {Na, M, A, B}Kas                    
+ 2.   B -> S  :   M, A, B, {Na, M, A, B}Kas , {Nb, M, A, B}Kbs 
+ 3.   S -> B  :   M, {Na, Kab}Kas, {Nb, Kab}Kbs                
+ 4.   B -> A  :   M, {Na, Kab}Kas 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ A and B should be assured that Kab is fresh (Na, Nb) and was issued by S for
+ a session between A and B.
+  
+ // Claimed attacks 
+ Type flaw attack on A: the encrypted part of message 1 has the shape of
+ message 4, so A accepts the public values (M, A, B) as the session key.
+  1.    A    -> I(B) : M, A, B, {Na, M, A, B}Kas
+  4.    I(B) -> A    : M, {Na, M, A, B}Kas
+  
+ Type flaw attack on B: the intruder reflects B's message 2 back as message 3,
+ and B accepts (M, A, B) as the session key.
+  1.    A    -> B    : M, A, B, {Na, M, A, B}Kas
+  2.    B    -> I(S) : M, A, B, {Na, M, A, B}Kas, {Nb, M, A, B}Kbs
+  3.    I(S) -> B    : M, {Na, M, A, B}Kas, {Nb, M, A, B}Kbs
+  4.    B    -> A    : M, {Na, M, A, B}Kas
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

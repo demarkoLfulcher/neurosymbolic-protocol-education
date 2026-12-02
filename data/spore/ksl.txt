@@ -1,0 +1,44 @@
+ 
+ // KSL 
+  
+ A, B, S :              principal            
+ Na, Nb, Nc, Ma, Mb :   number               
+ Kas, Kbs, Kab, Kbb :   key                  
+ Tb :                   generalizedTimestamp 
+  
+  
+ 1.   A -> B  :   Na, A                                         
+ 2.   B -> S  :   Na, A, Nb, B                                  
+ 3.   S -> B  :   {Nb, A, Kab}Kbs, {Na, B, Kab}Kas              
+ 4.   B -> A  :   {Na, B, Kab}Kas, {Tb, A, Kab}Kbb, Nc, {Na}Kab 
+ 5.   A -> B  :   {Nc}Kab                                       
+                                                                
+ 6.   A -> B  :   Ma, {Tb, A, Kab}Kbb                           
+ 7.   B -> A  :   Mb, {Ma}Kab                                   
+ 8.   A -> B  :   {Mb}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ Mutual authentication of A and B in the first phase (messages 1 to 5).
+ Repeated authentication: within the lifetime of the ticket {Tb, A, Kab}Kbb,
+ A and B can re-authenticate without S (messages 6 to 8).
+  
+ // Claimed attacks 
+ Oracle attack on repeated authentication (reported by Lowe 1996; see SPORE
+ for related attacks): messages 7 and 8 do not name their sender, so the
+ intruder, who has recorded the ticket, uses B to answer B's own challenge and
+ impersonates A.
+  i.6   I(A) -> B    : Ma, {Tb, A, Kab}Kbb
+  i.7   B    -> I(A) : Mb, {Ma}Kab
+  ii.6  I(A) -> B    : Mb, {Tb, A, Kab}Kbb
+  ii.7  B    -> I(A) : Mb', {Mb}Kab
+  i.8   I(A) -> B    : {Mb}Kab
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

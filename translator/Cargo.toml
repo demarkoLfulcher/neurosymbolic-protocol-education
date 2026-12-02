@@ -1,0 +1,28 @@
+[package]
+name = "spore-translator"
+version = "0.1.0"
+edition = "2021"
+description = "SPORE protocol specs to CPSA models: parser, normalizer and neurosymbolic translator"
+license = "MIT OR Apache-2.0"
+rust-version = "1.82"
+
+[lib]
+name = "spore_translator"
+path = "src/lib.rs"
+
+[[bin]]
+name = "spore2cpsa"
+path = "src/bin/spore2cpsa.rs"
+
+[features]
+default = ["deepseek"]
+# Run DeepSeek-R1-Distill-Llama-8B in-process through llama.cpp (compiled from
+# source by llama-cpp-2; needs cmake, a C++ compiler and libclang).
+deepseek = ["dep:llama-cpp-2"]
+
+[dependencies]
+cpsa-z3-checker = { path = "../z3-checker" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+llama-cpp-2 = { version = "=0.1.161", optional = true }

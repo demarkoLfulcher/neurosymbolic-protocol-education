@@ -1,0 +1,40 @@
+ 
+ // Hwang and Chen modified SPLICE/AS 
+  
+ S, C, AS :     principal                  
+ N1, N2, N3 :   nonce                      
+ T :            timestamp                  
+ L :            lifetime                   
+ pk, sk :       principal -> key (keypair) 
+  
+  
+ 1.   C  -> AS  :   C, S, N1                        
+ 2.   AS -> C   :   AS, {AS, C, N1, S, pk(S)}sk(AS) 
+ 3.   C  -> S   :   C, S, {C, T, L, {N2}pk(S)}sk(C) 
+ 4.   S  -> AS  :   S, C, N3                        
+ 5.   AS -> S   :   AS, {AS, S, N3, C, pk(C)}sk(AS) 
+ 6.   S  -> C   :   S, C, {S, inc(N2)}pk(C) 
+  
+ // Requirements 
+ Mutual authentication of client C and server S.
+ N2 must be known only by C and S.
+  
+ // Claimed attacks 
+ Attack (Clark, Jacob 1995): the encrypted nonce {N2}pk(S) in message 3 is not
+ bound to C, so the intruder copies it into its own message 3 to S, obtains
+ inc(N2) under pk(I), and re-encrypts it for C. C believes S answered C,
+ while S ran the protocol with I.
+  3.    C    -> I(S) : C, S, {C, T, L, {N2}pk(S)}sk(C)
+  3'.   I    -> S    : I, S, {I, T, L, {N2}pk(S)}sk(I)
+  6'.   S    -> I    : S, I, {S, inc(N2)}pk(I)
+  6.    I(S) -> C    : S, C, {S, inc(N2)}pk(C)
+ (Messages 4' and 5', in which S obtains pk(I) from AS, are omitted.)
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

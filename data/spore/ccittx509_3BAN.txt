@@ -1,0 +1,34 @@
+ 
+ // BAN modified version of CCITT X.509 (3) 
+  
+ A, B :     principal                  
+ Na, Nb :   nonce                      
+ Ya, Yb :   userdata                   
+ Xa, Xb :   userdata                   
+ PK, SK :   principal -> key (keypair) 
+  
+  
+ 1.   A -> B  :   A, {Na, B, Xa, {Ya}PK(B)}SK(A)     
+ 2.   B -> A  :   B, {Nb, A, Na, Xb, {Yb}PK(A)}SK(B) 
+ 3.   A -> B  :   A, {B, Nb}SK(A) 
+  
+ // Requirements 
+ Mutual authentication without timestamps: B should be assured that message 3
+ was created by A for B in reply to Nb; A should be assured that message 2 was
+ created by B in reply to Na.
+ Ya and Yb must be known only by A and B.
+  
+ // Claimed attacks 
+ None known for the replay above: B's identity is added to message 3 and the
+ timestamps are removed.
+ Remark: as in X.509 (1), Ya and Yb are encrypted before signing, so the
+ signature does not prove the signer knew them.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

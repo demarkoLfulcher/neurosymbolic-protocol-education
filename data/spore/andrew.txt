@@ -1,0 +1,45 @@
+ 
+ // Andrew Secure RPC 
+  
+ A, B :          principal      
+ Kab, K'ab :     symkey         
+ Na, Nb, N'b :   nonce          
+ succ :          nonce -> nonce 
+  
+  
+ 1.   A -> B  :   A, {Na}Kab      
+ 2.   B -> A  :   {succNa, Nb}Kab 
+ 3.   A -> B  :   {succNb}Kab     
+ 4.   B -> A  :   {K'ab, N'b}Kab 
+  
+ // Requirements 
+ The protocol must guarantee the secrecy of the new shared key K'ab: in every
+ session, K'ab must be known only by A and B.
+ A should be assured that K'ab is fresh, i.e. generated for this session.
+ A and B should authenticate each other.
+  
+ // Claimed attacks 
+ Freshness attack (Burrows, Abadi, Needham 1989): message 4 contains nothing
+ that A knows to be fresh, so the intruder can replace it with message 4 of an
+ old session. A accepts an old, possibly compromised key.
+  i.1   A    -> B    : A, {Na}Kab
+  i.2   B    -> A    : {succ(Na), Nb}Kab
+  i.3   A    -> B    : {succ(Nb)}Kab
+  i.4   I(B) -> A    : {K'ab0, N'b0}Kab      (replayed from an old session)
+  
+ Type flaw attack (Clark, Jacob 1997): the intruder replays message 2 as
+ message 4. If A cannot tell a nonce from a key, A accepts succ(Na) as the new
+ session key, which is not a fresh key chosen by B.
+  i.1   A    -> B    : A, {Na}Kab
+  i.2   B    -> A    : {succ(Na), Nb}Kab
+  i.3   A    -> B    : {succ(Nb)}Kab
+  i.4   I(B) -> A    : {succ(Na), Nb}Kab
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

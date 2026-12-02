@@ -1,0 +1,75 @@
+(comment "CPSA 4.4.5")
+(comment
+  "All input read from study/spliceas/fixes/03-msg3-S/01-pov-c.scm")
+(comment "Time limited to 30 seconds")
+(comment "Nonces checked first")
+
+(defprotocol spliceas basic
+  (defrole c
+    (vars (c s as name) (n1 t l n2 text) (pk-s akey))
+    (trace (send (cat c s n1))
+      (recv (cat as (enc as c n1 pk-s (privk as))))
+      (send (cat c s (enc c t l (enc n2 pk-s) s (privk c))))
+      (recv (cat s c (enc s n2 "1" (pubk c)))))
+    (uniq-orig n1 n2))
+  (defrole as
+    (vars (c s as name) (n1 text))
+    (trace (recv (cat c s n1))
+      (send (cat as (enc as c n1 (pubk s) (privk as))))))
+  (defrole server
+    (vars (c s as name) (t l n2 n3 text) (pk-c akey))
+    (trace (recv (cat c s (enc c t l (enc n2 (pubk s)) s (privk c))))
+      (send (cat s c n3)) (recv (cat as (enc as s n3 pk-c (privk as))))
+      (send (cat s c (enc s n2 "1" pk-c))))
+    (uniq-orig n3))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defskeleton spliceas
+  (vars (n1 t l n2 text) (pk-s akey) (c s as name))
+  (defstrand c 4 (n1 n1) (t t) (l l) (n2 n2) (pk-s pk-s) (c c) (s s)
+    (as as))
+  (non-orig (privk c) (privk s) (privk as))
+  (uniq-orig n1 n2)
+  (traces
+    ((send (cat c s n1)) (recv (cat as (enc as c n1 pk-s (privk as))))
+      (send (cat c s (enc c t l (enc n2 pk-s) s (privk c))))
+      (recv (cat s c (enc s n2 "1" (pubk c))))))
+  (label 0)
+  (unrealized (0 1))
+  (origs (n2 (0 2)) (n1 (0 0)))
+  (comment "1 in cohort - 1 not yet seen"))
+
+(defskeleton spliceas
+  (vars (n1 t l n2 text) (c s as s-0 name))
+  (defstrand c 4 (n1 n1) (t t) (l l) (n2 n2) (pk-s (pubk s-0)) (c c)
+    (s s) (as as))
+  (defstrand as 2 (n1 n1) (c c) (s s-0) (as as))
+  (precedes ((0 0) (1 0)) ((1 1) (0 1)))
+  (non-orig (privk c) (privk s) (privk as))
+  (uniq-orig n1 n2)
+  (operation encryption-test (added-strand as 2)
+    (enc as c n1 (pubk s-0) (privk as)) (0 1))
+  (strand-map 0)
+  (traces
+    ((send (cat c s n1))
+      (recv (cat as (enc as c n1 (pubk s-0) (privk as))))
+      (send (cat c s (enc c t l (enc n2 (pubk s-0)) s (privk c))))
+      (recv (cat s c (enc s n2 "1" (pubk c)))))
+    ((recv (cat c s-0 n1))
+      (send (cat as (enc as c n1 (pubk s-0) (privk as))))))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps
+    ((0)
+      ((c c) (s s) (as as) (n1 n1) (t t) (l l) (n2 n2)
+        (pk-s (pubk s-0)))))
+  (origs (n2 (0 2)) (n1 (0 0))))
+
+(comment "Nothing left to do")

@@ -1,0 +1,33 @@
+ 
+ // CCITT X.509 (1c) 
+  
+ A, B :     principal                      
+ Na, Nb :   nonce                          
+ Ta, Tb :   timestamp                      
+ Ya, Yb :   userdata                       
+ Xa, Xb :   userdata                       
+ PK, SK :   principal -> key (keypair)     
+ h :        userdata -> userdata (one-way) 
+  
+  
+ 1.   A -> B  :   A, {Ta, Na, B, Xa,   {Ya, {h(Ya)}SK(A)}PK(B)}SK(A) 
+  
+ // Requirements 
+ B should be assured that the message was created by A, is intended for B,
+ and is fresh (Ta, Na).
+ B should be assured that A knew Ya: A's signature on h(Ya) is inside the
+ encryption under PK(B).
+ Ya must be known only by A and B.
+  
+ // Claimed attacks 
+ None known. This is the correction proposed by Burrows, Abadi and Needham for
+ the signature stripping attack on CCITT X.509 (1).
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

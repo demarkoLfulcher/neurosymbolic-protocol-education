@@ -1,0 +1,43 @@
+ 
+ // Needham-Schroeder Public Key 
+  
+ A,B,S :                     Principal     
+ Na,Nb :                     Nonce         
+ KPa,KPb,KPs,KSa,KSb,KSs :   Key           
+ KPa,KSa :                   is a key pair 
+ KPb,KSb :                   is a key pair 
+ KPs,KSs :                   is a key pair 
+  
+  
+ 1.   A -> S  :   A,B         
+ 2.   S -> A  :   {KPb, B}KSs 
+ 3.   A -> B  :   {Na, A}KPb  
+ 4.   B -> S  :   B,A         
+ 5.   S -> B  :   {KPa, A}KSs 
+ 6.   B -> A  :   {Na, Nb}KPa 
+ 7.   A -> B  :   {Nb}KPb 
+  
+ // Requirements 
+ Mutual authentication of A and B.
+ The nonces Na and Nb must be known only by A and B.
+  
+ // Claimed attacks 
+ Man-in-the-middle attack (Lowe 1995): A starts a run with the intruder I, who
+ re-encrypts A's message for B. Message 6 does not name its sender, so A
+ decrypts B's nonce for I. B believes he talks with A, and I learns Nb.
+ (Key-server messages 1, 2, 4 and 5 omitted.)
+  i.3   A    -> I    : {Na, A}KPi
+  ii.3  I(A) -> B    : {Na, A}KPb
+  ii.6  B    -> I(A) : {Na, Nb}KPa
+  i.6   I    -> A    : {Na, Nb}KPa
+  i.7   A    -> I    : {Nb}KPi
+  ii.7  I(A) -> B    : {Nb}KPb
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

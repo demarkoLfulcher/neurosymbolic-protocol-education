@@ -1,0 +1,38 @@
+ 
+ // Lowe's fixed version of Needham-Schroder Public Key 
+  
+ A,B,S :                     Principal     
+ Na,Nb :                     Nonce         
+ KPa,KPb,KPs,KSa,KSb,KSs :   Key           
+ KPa,KSa :                   is a key pair 
+ KPb,KSb :                   is a key pair 
+ KPs,KSs :                   is a key pair 
+  
+  
+ 1.   A -> S  :   A,B            
+ 2.   S -> A  :   {KPb, B}KSs    
+ 3.   A -> B  :   {Na, A}KPb     
+ 4.   B -> S  :   B,A            
+ 5.   S -> B  :   {KPa, A}KSs    
+ 6.   B -> A  :   {Na, Nb, B}KPa 
+ 7.   A -> B  :   {Nb}KPb 
+  
+ // Requirements 
+ Mutual authentication of A and B.
+ The nonces Na and Nb must be known only by A and B.
+  
+ // Claimed attacks 
+ None in the typed model: Lowe proved the fixed protocol correct with
+ Casper/FDR (1996). Adding B to message 6 prevents the man-in-the-middle
+ attack on Needham-Schroeder Public Key.
+ Remark: type flaw attacks have been described when nonces, names and pairs
+ cannot be told apart; CPSA's sorted algebra rules them out.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

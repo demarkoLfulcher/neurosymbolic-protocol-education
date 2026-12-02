@@ -1,0 +1,31 @@
+ 
+ // Woo and Lam Pi f 
+  
+ A, B, S :   principal                  
+ shared :    (principal, principal):key 
+ Nb :        nonce                      
+  
+  
+ 1..   A -> B  :   A                                              
+ 2..   B -> A  :   Nb                                             
+ 3..   A -> B  :   {A,B,Nb}shared(A, S)                           
+ 4..   B -> S  :   {A, B, Nb, {A, B, Nb}shared(A, S)}shared(B, S) 
+ 5..   S -> B  :   {A, B, Nb}shared(B, S) 
+  
+ // Requirements 
+ One-way authentication: B should be assured that A is taking part in this
+ run.
+  
+ // Claimed attacks 
+ None known. In this full version message 4 contains A, B and Nb in clear
+ inside the encryption and has four components, so it cannot be confused with
+ message 5, and S's reply names both principals.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

@@ -1,0 +1,47 @@
+ 
+ // Neumann Stubblebine 
+  
+ A, B, S :          principal 
+ Na, Ma, Nb, Mb :   number    
+ Kas, Kbs, Kab :    key       
+ Ta, Tb :           time      
+  
+  
+ 1.   A -> B  :   A, Na                                    
+ 2.   B -> S  :   B, {A, Na, Tb}Kbs, Nb                    
+ 3.   S -> A  :   {B, Na, Kab, Tb}Kas, {A, Kab, Tb}Kbs, Nb 
+ 4.   A -> B  :   {A, Kab, Tb}Kbs, {Nb}Kab                 
+ 5.   A -> B  :   Ma, {A, Kab, Tb}Kbs                      
+ 6.   B -> A  :   Mb, {Ma}Kab                              
+ 7.   A -> B  :   {Mb}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ Mutual authentication of A and B (messages 1 to 4).
+ Repeated authentication: within the ticket's lifetime, A and B can
+ re-authenticate without S (messages 5 to 7).
+  
+ // Claimed attacks 
+ Type flaw attack (Hwang, Lee, Li, Ku, Chen 1995): the encrypted part of
+ message 2 has the same shape as the ticket in message 4, so B accepts the
+ nonce Na, known to the intruder, as the session key.
+  1.    I(A) -> B    : A, Na
+  2.    B    -> I(S) : B, {A, Na, Tb}Kbs, Nb
+  4.    I(A) -> B    : {A, Na, Tb}Kbs, {Nb}Na
+  
+ Oracle attack on repeated authentication: with a recorded ticket, the
+ intruder uses B to answer B's own challenge and impersonates A.
+  i.5   I(A) -> B    : Ma, {A, Kab, Tb}Kbs
+  i.6   B    -> I(A) : Mb, {Ma}Kab
+  ii.5  I(A) -> B    : Mb, {A, Kab, Tb}Kbs
+  ii.6  B    -> I(A) : Mb', {Mb}Kab
+  i.7   I(A) -> B    : {Mb}Kab
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

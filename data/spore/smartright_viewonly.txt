@@ -1,0 +1,30 @@
+ 
+ // SmartRight view-only 
+  
+ CC, TC :                 principal        
+ VoKey, VoR, VoRi, CW :   number           
+ Kc :                     key              
+ h :                      number -> number 
+  
+  
+ 1.   CC -> TC  :   {VoKey, CW+VoR}Kc   
+ 2.   TC -> CC  :   VoRi                
+ 3.   CC -> TC  :   VoR, {h(VoRi)}VoKey 
+  
+ // Requirements 
+ The control word CW must be known only by the converter card CC and the
+ terminal card TC.
+ View-only: TC should accept content only if it comes from CC in the current
+ session (challenge VoRi), so that recorded content cannot be replayed later.
+  
+ // Claimed attacks 
+ None known.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

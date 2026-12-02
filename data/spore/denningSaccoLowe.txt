@@ -1,0 +1,33 @@
+ 
+ // Lowe modified Denning-Sacco shared key 
+  
+ A, B, S :         principal      
+ Nb :              nonce          
+ Kas, Kbs, Kab :   key            
+ T :               timestamp      
+ dec :             nonce -> nonce 
+  
+  
+ 1.   A -> S  :   A, B                           
+ 2.   S -> A  :   {B, Kab, T, {Kab, A, T}Kbs}Kas 
+ 3.   A -> B  :   {Kab,A, T}Kbs                  
+ 4.   B -> A  :   {Nb}Kab                        
+ 5.   A -> B  :   {dec(Nb)}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ B should be assured that Kab is fresh and that A is currently running the
+ protocol with B (nonce handshake in messages 4 and 5).
+  
+ // Claimed attacks 
+ None known. Lowe added the nonce handshake to prevent the multiplicity
+ attack on Denning-Sacco.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

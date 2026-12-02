@@ -1,0 +1,26 @@
+[package]
+name = "cpsa-z3-checker"
+version = "0.1.0"
+edition = "2021"
+description = "Z3-based well-formedness checker for CPSA models"
+license = "MIT OR Apache-2.0"
+rust-version = "1.80"
+
+[lib]
+name = "cpsa_z3_checker"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cpsa-z3check"
+path = "src/bin/cpsa-z3check.rs"
+
+[features]
+# Build Z3 from source instead of linking the system libz3 (needs cmake and a C++ compiler).
+bundled-z3 = ["z3/bundled"]
+# Download a prebuilt Z3 release from GitHub instead of linking the system libz3.
+prebuilt-z3 = ["z3/gh-release"]
+
+[dependencies]
+z3 = "0.23"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,42 @@
+ 
+ // Woo and Lam Pi 
+  
+ A, B, S :    principal 
+ Nb :         nonce     
+ Kas, Kbs :   skey      
+  
+  
+ 1..   A -> B  :   A               
+ 2..   B -> A  :   Nb              
+ 3..   A -> B  :   {Nb}Kas         
+ 4..   B -> S  :   {A, {Nb}Kas}Kbs 
+ 5..   S -> B  :   {Nb}Kbs 
+  
+ // Requirements 
+ One-way authentication: B should be assured that A is taking part in this
+ run.
+  
+ // Claimed attacks 
+ Parallel session attack (Abadi, Needham 1994): the intruder runs a session
+ as itself next to a session impersonating A, and sends {Nb}Kis in both. S
+ replies with {Nb}Kbs only for the intruder's session, and B, who cannot tell
+ which run the reply belongs to, accepts it for the run claiming to be A.
+  i.1   I(A) -> B    : A
+  ii.1  I    -> B    : I
+  i.2   B    -> I(A) : Nb
+  ii.2  B    -> I    : Nb'
+  i.3   I(A) -> B    : {Nb}Kis
+  ii.3  I    -> B    : {Nb}Kis
+  i.4   B    -> I(S) : {A, {Nb}Kis}Kbs      (intercepted)
+  ii.4  B    -> S    : {I, {Nb}Kis}Kbs
+  ii.5  S    -> B    : {Nb}Kbs
+ B accepts run i: A is authenticated although A did nothing.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

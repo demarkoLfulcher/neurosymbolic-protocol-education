@@ -1,0 +1,40 @@
+ 
+ // BAN simplified version of Yahalom 
+  
+ A, B, S :         principal    
+ Na, Nb :          number fresh 
+ Kas, Kbs, Kab :   key          
+  
+ A knows :   A, B, S, Kas      
+ B knows :   B, S, Kbs         
+ S knows :   S, A, B, Kas, Kbs 
+  
+  
+ 1.   A -> B  :    A, Na                                
+ 2.   B -> S  :    B, Nb, {A, Na}Kbs                    
+ 3.   S -> A  :    Nb, {B, Kab, Na}Kas, {A, Kab, Nb}Kbs 
+ 4.   A -> B  :    {A, Kab, Nb}Kbs, {Nb}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ A and B should authenticate each other and be assured that Kab is fresh.
+  
+ // Claimed attacks 
+ Type flaw attack (Syverson 1994): Nb travels in clear in message 2. The
+ intruder starts a second run in which it sends the pair (Na, Nb) as A's
+ nonce, obtaining {A, Na, Nb}Kbs, which has the shape B expects for
+ {A, Kab, Nb}Kbs. B accepts Na, known to the intruder, as the session key.
+  i.1   I(A) -> B    : A, Na
+  i.2   B    -> I(S) : B, Nb, {A, Na}Kbs
+  ii.1  I(A) -> B    : A, (Na, Nb)
+  ii.2  B    -> I(S) : B, Nb', {A, Na, Nb}Kbs
+  i.4   I(A) -> B    : {A, Na, Nb}Kbs, {Nb}Na
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

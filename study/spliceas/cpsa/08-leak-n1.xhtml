@@ -1,0 +1,272 @@
+<?xml version="1.0"?>
+<!-- CPSA 4.4.5 -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+ <title>spliceas</title>
+ <meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />
+ <style>
+  svg.diagram { border-width: 1px; border-style: solid }
+ </style>
+</head>
+<body>
+
+<pre>(comment &quot;CPSA 4.4.5&quot;)
+(comment &quot;All input read from study/spliceas/cpsa/08-leak-n1.scm&quot;)
+(comment &quot;Time limited to 30 seconds&quot;)
+(comment &quot;Nonces checked first&quot;)</pre>
+
+<p id="t0">Tree 0, POV <a href="#k0">0</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='179.760pt' height='79.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 179.760 79.920' font-size='12.000'>
+  <text
+   x='139.800' y='26.040'
+   style='font-weight: bold; text-anchor: middle; fill: blue;'
+   onclick='window.open(&quot;#k2&quot;, &quot;_self&quot;)'>2</text>
+  <line
+   x1='89.880' y1='39.960' x2='139.800' y2='39.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <text
+   x='89.880' y='26.040' style='text-anchor: middle; fill: black;'
+   onclick='window.open(&quot;#k1&quot;, &quot;_self&quot;)'>1</text>
+  <line
+   x1='39.960' y1='39.960' x2='89.880' y2='39.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <text
+   x='39.960' y='26.040' style='text-anchor: middle; fill: black;'
+   onclick='window.open(&quot;#k0&quot;, &quot;_self&quot;)'>0</text>
+  </svg></div>
+
+<pre>(defprotocol spliceas basic
+  (defrole c
+    (vars (c s as name) (n1 t l n2 text) (pk-s akey))
+    (trace (send (cat c s n1))
+      (recv (cat as (enc as c n1 pk-s (privk as))))
+      (send (cat c s (enc c t l (enc n2 pk-s) (privk c))))
+      (recv (cat s c (enc s n2 &quot;1&quot; (pubk c)))))
+    (uniq-orig n1 n2))
+  (defrole as
+    (vars (c s as name) (n1 text))
+    (trace (recv (cat c s n1))
+      (send (cat as (enc as c n1 (pubk s) (privk as))))))
+  (defrole server
+    (vars (c s as name) (t l n2 n3 text) (pk-c akey))
+    (trace (recv (cat c s (enc c t l (enc n2 (pubk s)) (privk c))))
+      (send (cat s c n3)) (recv (cat as (enc as s n3 pk-c (privk as))))
+      (send (cat s c (enc s n2 &quot;1&quot; pk-c))))
+    (uniq-orig n3))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))</pre>
+
+<p id="k0">Item <a href="#t0">0</a>, Child: <a href="#k1">1</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='179.880pt' height='379.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 179.880 379.920' font-size='12.000'>
+  <defs>
+   <marker
+    id='arrow' orient='auto' markerWidth='5' markerHeight='10' refX='5'
+    refY='5'>
+    <path
+     d='M 0 0 5 5 0 10'
+     style='stroke-width: 2; fill: none; stroke: black;'/></marker>
+   </defs>
+  <line
+   x1='139.920' y1='114.960' x2='139.920' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='39.960' y1='114.960' x2='39.960' y2='339.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <g><title>n1</title><circle cx='139.920' cy='189.960' r='6.000'/></g>
+  <g><title>n1</title>
+   <circle style='fill: red;' cx='139.920' cy='114.960' r='6.000'/></g>
+  <g><title>(cat s c (enc s n2 &quot;1&quot; (pubk c)))</title>
+   <circle style='fill: blue;' cx='39.960' cy='339.960' r='6.000'/></g>
+  <g><title>(cat c s (enc c t l (enc n2 pk-s) (privk c)))</title>
+   <circle cx='39.960' cy='264.960' r='6.000'/></g>
+  <g><title>(cat as (enc as c n1 pk-s (privk as)))</title>
+   <circle style='fill: red;' cx='39.960' cy='189.960' r='6.000'/></g>
+  <g><title>(cat c s n1)</title>
+   <circle cx='39.960' cy='114.960' r='6.000'/></g>
+  <g>
+   <title>((n1 n1) (t t) (l l) (n2 n2) (pk-s pk-s) (c c) (s s) (as as))</title>
+   <text x='39.960' y='77.460' style='text-anchor: middle;'>c</text></g>
+  <text
+   x='89.940' y='39.960' style='text-anchor: middle;'>spliceas 0</text>
+  </svg></div>
+
+<pre>(defskeleton spliceas
+  (vars (n1 t l n2 text) (pk-s akey) (c s as name))
+  (defstrand c 4 (n1 n1) (t t) (l l) (n2 n2) (pk-s pk-s) (c c) (s s)
+    (as as))
+  (deflistener n1)
+  (non-orig (privk c) (privk s) (privk as))
+  (uniq-orig n1 n2)
+  (traces
+    ((send (cat c s n1)) (recv (cat as (enc as c n1 pk-s (privk as))))
+      (send (cat c s (enc c t l (enc n2 pk-s) (privk c))))
+      (recv (cat s c (enc s n2 &quot;1&quot; (pubk c))))) ((recv n1) (send n1)))
+  (label 0)
+  (unrealized (0 1) (1 0))
+  (preskeleton)
+  (origs (n2 (0 2)) (n1 (0 0)))
+  (comment &quot;Not a skeleton&quot;))</pre>
+
+<p id="k1">Item <a href="#t0">1</a>, Parent: <a href="#k0">0</a>, Child: <a href="#k2">2</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='179.880pt' height='379.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 179.880 379.920' font-size='12.000'>
+  <defs>
+   <marker
+    id='arrow' orient='auto' markerWidth='5' markerHeight='10' refX='5'
+    refY='5'>
+    <path
+     d='M 0 0 5 5 0 10'
+     style='stroke-width: 2; fill: none; stroke: black;'/></marker>
+   </defs>
+  <line
+   x1='139.920' y1='114.960' x2='139.920' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='39.960' y1='114.960' x2='39.960' y2='339.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <g><title>n1</title><circle cx='139.920' cy='189.960' r='6.000'/></g>
+  <g><title>n1</title>
+   <circle style='fill: blue;' cx='139.920' cy='114.960' r='6.000'/></g>
+  <g><title>(cat s c (enc s n2 &quot;1&quot; (pubk c)))</title>
+   <circle style='fill: blue;' cx='39.960' cy='339.960' r='6.000'/></g>
+  <g><title>(cat c s (enc c t l (enc n2 pk-s) (privk c)))</title>
+   <circle cx='39.960' cy='264.960' r='6.000'/></g>
+  <g><title>(cat as (enc as c n1 pk-s (privk as)))</title>
+   <circle style='fill: red;' cx='39.960' cy='189.960' r='6.000'/></g>
+  <path
+   d='M 39.960 114.960 Q 86.940 114.960 133.920 114.960'
+   style='stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;'/>
+  <g><title>(cat c s n1)</title>
+   <circle cx='39.960' cy='114.960' r='6.000'/></g>
+  <g>
+   <title>((n1 n1) (t t) (l l) (n2 n2) (pk-s pk-s) (c c) (s s) (as as))</title>
+   <text x='39.960' y='77.460' style='text-anchor: middle;'>c</text></g>
+  <text
+   x='89.940' y='39.960' style='text-anchor: middle;'>spliceas 1</text>
+  </svg></div>
+
+<pre>(defskeleton spliceas
+  (vars (n1 t l n2 text) (pk-s akey) (c s as name))
+  (defstrand c 4 (n1 n1) (t t) (l l) (n2 n2) (pk-s pk-s) (c c) (s s)
+    (as as))
+  (deflistener n1)
+  (precedes ((0 0) (1 0)))
+  (non-orig (privk c) (privk s) (privk as))
+  (uniq-orig n1 n2)
+  (traces
+    ((send (cat c s n1)) (recv (cat as (enc as c n1 pk-s (privk as))))
+      (send (cat c s (enc c t l (enc n2 pk-s) (privk c))))
+      (recv (cat s c (enc s n2 &quot;1&quot; (pubk c))))) ((recv n1) (send n1)))
+  (label 1)
+  (parent 0)
+  (unrealized (0 1))
+  (origs (n2 (0 2)) (n1 (0 0)))
+  (comment &quot;1 in cohort - 1 not yet seen&quot;))</pre>
+
+<p id="k2">Item <a href="#t0">2</a>, Parent: <a href="#k1">1</a>.</p>
+
+<div>
+ <svg
+  class='diagram' width='279.840pt' height='379.920pt'
+  xmlns='http://www.w3.org/2000/svg' version='1.1'
+  viewBox='0 0 279.840 379.920' font-size='12.000'>
+  <defs>
+   <marker
+    id='arrow' orient='auto' markerWidth='5' markerHeight='10' refX='5'
+    refY='5'>
+    <path
+     d='M 0 0 5 5 0 10'
+     style='stroke-width: 2; fill: none; stroke: black;'/></marker>
+   </defs>
+  <line
+   x1='239.880' y1='114.960' x2='239.880' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='139.920' y1='114.960' x2='139.920' y2='189.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <line
+   x1='39.960' y1='114.960' x2='39.960' y2='339.960'
+   style='stroke-width: 0.960; stroke: gray;'/>
+  <path
+   d='M 239.880 189.960 Q 142.920 152.460 45.960 189.960'
+   style='stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;'/>
+  <g><title>(cat as (enc as c n1 (pubk s-0) (privk as)))</title>
+   <circle cx='239.880' cy='189.960' r='6.000'/></g>
+  <g><title>(cat c s-0 n1)</title>
+   <circle style='fill: blue;' cx='239.880' cy='114.960' r='6.000'/></g>
+  <g><title>n1</title><circle cx='139.920' cy='189.960' r='6.000'/></g>
+  <g><title>n1</title>
+   <circle style='fill: blue;' cx='139.920' cy='114.960' r='6.000'/></g>
+  <g><title>(cat s c (enc s n2 &quot;1&quot; (pubk c)))</title>
+   <circle style='fill: blue;' cx='39.960' cy='339.960' r='6.000'/></g>
+  <g><title>(cat c s (enc c t l (enc n2 (pubk s-0)) (privk c)))</title>
+   <circle cx='39.960' cy='264.960' r='6.000'/></g>
+  <g><title>(cat as (enc as c n1 (pubk s-0) (privk as)))</title>
+   <circle style='fill: blue;' cx='39.960' cy='189.960' r='6.000'/></g>
+  <path
+   d='M 39.960 114.960 Q 86.940 114.960 133.920 114.960'
+   style='stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;'/>
+  <path
+   d='M 39.960 114.960 Q 136.920 77.460 233.880 114.960'
+   style='stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;'/>
+  <g><title>(cat c s n1)</title>
+   <circle cx='39.960' cy='114.960' r='6.000'/></g>
+  <g><title>((n1 n1) (c c) (s s-0) (as as))</title>
+   <text x='239.880' y='77.460' style='text-anchor: middle;'>as</text>
+   </g>
+  <g>
+   <title>((n1 n1) (t t) (l l) (n2 n2) (pk-s (pubk s-0)) (c c) (s s) (as as))</title>
+   <text x='39.960' y='77.460' style='text-anchor: middle;'>c</text></g>
+  <text
+   x='139.920' y='39.960' style='text-anchor: middle;'>spliceas 2</text>
+  </svg></div>
+
+<pre>(defskeleton spliceas
+  (vars (n1 t l n2 text) (c s as s-0 name))
+  (defstrand c 4 (n1 n1) (t t) (l l) (n2 n2) (pk-s (pubk s-0)) (c c)
+    (s s) (as as))
+  (deflistener n1)
+  (defstrand as 2 (n1 n1) (c c) (s s-0) (as as))
+  (precedes ((0 0) (1 0)) ((0 0) (2 0)) ((2 1) (0 1)))
+  (non-orig (privk c) (privk s) (privk as))
+  (uniq-orig n1 n2)
+  (operation encryption-test (added-strand as 2)
+    (enc as c n1 (pubk s-0) (privk as)) (0 1))
+  (strand-map 0 1)
+  (traces
+    ((send (cat c s n1))
+      (recv (cat as (enc as c n1 (pubk s-0) (privk as))))
+      (send (cat c s (enc c t l (enc n2 (pubk s-0)) (privk c))))
+      (recv (cat s c (enc s n2 &quot;1&quot; (pubk c))))) ((recv n1) (send n1))
+    ((recv (cat c s-0 n1))
+      (send (cat as (enc as c n1 (pubk s-0) (privk as))))))
+  (label 2)
+  (parent 1)
+  (realized)
+  (shape)
+  (maps
+    ((0 1)
+      ((c c) (s s) (as as) (n1 n1) (t t) (l l) (n2 n2)
+        (pk-s (pubk s-0)))))
+  (origs (n2 (0 2)) (n1 (0 0))))</pre>
+
+</body>
+</html>

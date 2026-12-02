@@ -1,0 +1,38 @@
+ 
+ // Lowe modified KSL 
+  
+ A, B, S :              principal            
+ Na, Nb, Nc, Ma, Mb :   number               
+ Kas, Kbs, Kab, Kbb :   key                  
+ Tb :                   generalizedTimestamp 
+  
+  
+ 1.   A -> B  :   Na, A                                            
+ 2.   B -> S  :   Na, A, Nb, B                                     
+ 3.   S -> B  :   {A, Nb Kab}Kbs, {Na, B, Kab}Kas                  
+ 4.   B -> A  :   {Na, B, Kab}Kas, {Tb, A, Kab}Kbb, Nc, {B, Na}Kab 
+ 5.   A -> B  :   {Nc}Kab                                          
+                                                                   
+ 6.   A -> B  :   Ma, {Tb, A, Kab}Kbb                              
+ 7.   B -> A  :   Mb, {Ma, B}Kab                                   
+ 8.   A -> B  :   {A, Mb}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ Mutual authentication of A and B, and repeated authentication with the
+ ticket, as for KSL.
+  
+ // Claimed attacks 
+ None known. Lowe added principal names to messages 3, 4, 7 and 8 to prevent
+ the attacks on KSL.
+ Note: message 3 reads {A, Nb Kab}Kbs in this file; the comma is presumably
+ missing ({A, Nb, Kab}Kbs).
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

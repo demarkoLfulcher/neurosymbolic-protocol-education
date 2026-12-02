@@ -1,0 +1,36 @@
+ 
+ // CCITT X.509 (1) 
+  
+ A, B :     principal                  
+ Na, Nb :   nonce                      
+ Ta, Tb :   timestamp                  
+ Ya, Yb :   userdata                   
+ Xa, Xb :   userdata                   
+ PK, SK :   principal -> key (keypair) 
+  
+  
+ 1.   A -> B  :   A, {Ta, Na, B, Xa, {Ya}PK(B)}SK(A) 
+  
+ // Requirements 
+ B should be assured that the message was created by A, is intended for B,
+ and is fresh (timestamp Ta and nonce Na), and that Xa and Ya have not been
+ altered.
+ Ya must be known only by A and B.
+  
+ // Claimed attacks 
+ Signature stripping attack (Burrows, Abadi, Needham 1989): A signs Ya after
+ encrypting it, so the signature does not prove that A knew Ya. The intruder
+ reads the signed content (a signature does not hide it), removes A's
+ signature and signs the same content with its own key. B then believes Ya
+ comes from I.
+  1.    A    -> I(B) : A, {Ta, Na, B, Xa, {Ya}PK(B)}SK(A)
+  1'.   I    -> B    : I, {Ta, Na, B, Xa, {Ya}PK(B)}SK(I)
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

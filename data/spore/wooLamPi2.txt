@@ -1,0 +1,35 @@
+ 
+ // Woo and Lam Pi 2 
+  
+ A, B, S :    principal 
+ Nb :         nonce     
+ Kas, Kbs :   skey      
+  
+  
+ 1..   A -> B  :   A                  
+ 2..   B -> A  :   Nb                 
+ 3..   A -> B  :   {A,Nb}Kas          
+ 4..   B -> S  :   {A, {A, Nb}Kas}Kbs 
+ 5..   S -> B  :   {A, Nb}Kbs 
+  
+ // Requirements 
+ One-way authentication: B should be assured that A is taking part in this
+ run.
+  
+ // Claimed attacks 
+ Type flaw attack: sending the bare nonce as message 3 makes message 4 match
+ message 5.
+  1.    I(A) -> B    : A
+  2.    B    -> I(A) : Nb
+  3.    I(A) -> B    : Nb
+  4.    B    -> I(S) : {A, Nb}Kbs
+  5.    I(S) -> B    : {A, Nb}Kbs
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

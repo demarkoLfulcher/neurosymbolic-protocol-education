@@ -1,0 +1,31 @@
+ 
+ // Lowe modified Wide Mouthed Frog 
+  
+ A, S :            principal      
+ Kas, Kbs, Kab :   symkey         
+ Nb :              nonce          
+ Ta, Ts :          timestamp      
+ suc :             nonce -> nonce 
+  
+  
+ 1.   A -> S  :   A, {Ta, B, Kab}Kas 
+ 2.   S -> B  :   {Ts, A, Kab}Kbs    
+ 3.   B -> A  :   {Nb}Kab            
+ 4.   A -> B  :   {succ(Nb)}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ B should be assured that Kab is fresh and that A is currently running the
+ protocol with B (nonce handshake in messages 3 and 4).
+  
+ // Claimed attacks 
+ None known. Lowe added the nonce handshake to prevent the multiplicity attack.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

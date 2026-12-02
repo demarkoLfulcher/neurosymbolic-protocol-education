@@ -1,0 +1,37 @@
+ 
+ // TMN 
+  
+ A, B, S :   principal                  
+ Ka, Kb :    key                        
+ PK, SK :    principal -> key (keypair) 
+  
+  
+ 1.   A -> S  :   B, {Ka}PK(S) 
+ 2.   S -> B  :   A            
+ 3.   B -> S  :   A, {Kb}PK(S) 
+ 4.   S -> A  :   B, {Kb}Ka 
+  
+ // Requirements 
+ Kb must be known only by A, B and S.
+ A should be assured that Kb was sent by B for a session with A.
+  
+ // Claimed attacks 
+ Replay attack (Lowe, Roscoe 1997): S decrypts any {K}PK(S) it receives and
+ re-encrypts it under the initiator's key. The intruder starts a run as I
+ with B, then replays B's earlier message 3 (with A replaced by I), and S
+ sends Kb to I.
+  1'.   I    -> S    : B, {Ki}PK(S)
+  2'.   S    -> I(B) : I
+  3'.   I(B) -> S    : I, {Kb}PK(S)       (from B's earlier run with A)
+  4'.   S    -> I    : B, {Kb}Ki
+ Remark: Simmons showed that two colluding users can recover a session key by
+ exploiting the multiplicative property of RSA used for PK(S).
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

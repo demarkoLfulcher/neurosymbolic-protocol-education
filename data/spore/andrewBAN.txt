@@ -1,0 +1,33 @@
+ 
+ // BAN modified Andrew Secure RPC 
+  
+ A, B :          principal      
+ Kab, K'ab :     symkey         
+ Na, Nb, N'b :   nonce          
+ succ :          nonce -> nonce 
+  
+  
+ 1.   A -> B  :   A, {Na}Kab         
+ 2.   B -> A  :   {succNa, Nb}Kab    
+ 3.   A -> B  :   {succNb}Kab        
+ 4.   B -> A  :   {K'ab, N'b, Na}Kab 
+  
+ // Requirements 
+ Secrecy of the new shared key K'ab: K'ab must be known only by A and B.
+ A should be assured that K'ab is fresh: the nonce Na added to message 4 links
+ it to the current session.
+ A and B should authenticate each other.
+  
+ // Claimed attacks 
+ None known for this version against key freshness: adding Na to message 4
+ removes the replay of the original protocol.
+ Remark: B receives no confirmation that A has received K'ab.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

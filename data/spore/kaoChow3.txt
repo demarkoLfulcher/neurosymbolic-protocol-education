@@ -1,0 +1,32 @@
+ 
+ // Kao Chow Authentication v.3 
+  
+ A, B, S :         principal 
+ Na, Nb :          number    
+ Kab, Kbs, Kas :   key       
+  
+  
+ 1.   A -> S  :   A, B, Na                                              
+       
+ 2.   S -> B  :   {A, B, Na, Kab, Kt}Kas,   {A, B, Na, Kab, Kt}Kbs      
+       
+ 3.   B -> A  :   {A, B, Na, Kab, Kt}Kas, {Na, Kab}Kt, Nb,   {A, B, Ta,
+Kab}Kbs 
+ 4.   A -> B  :   {Nb, Kab}Kt, {A, B, Ta, Kab}Kbs 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ Mutual authentication of A and B as in version 2.
+ The ticket {A, B, Ta, Kab}Kbs lets A re-authenticate to B later without S.
+  
+ // Claimed attacks 
+ None known.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

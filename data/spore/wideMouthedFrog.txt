@@ -1,0 +1,39 @@
+ 
+ // Wide Mouthed Frog 
+  
+ A, S :            principal 
+ Kas, Kbs, Kab :   symkey    
+ Ta, Ts :          timestamp 
+  
+  
+ 1.   A -> S  :   A, {Ta, B, Kab}Kas 
+ 2.   S -> B  :   {Ts, A, Kab}Kbs 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ B should be assured that Kab is fresh (timestamp Ts) and was chosen by A for
+ a session with B.
+  
+ // Claimed attacks 
+ Timestamp refresh attack (Anderson, Needham): S's output has the same shape as
+ its input, so the intruder replays message 2 to S as if B were starting a run
+ with A, and S issues a new timestamp. Repeating this keeps an old key
+ "fresh" indefinitely.
+  1.    A    -> S    : A, {Ta, B, Kab}Kas
+  2.    S    -> B    : {Ts, A, Kab}Kbs
+  1'.   I(B) -> S    : B, {Ts, A, Kab}Kbs
+  2'.   S    -> I(A) : {Ts', B, Kab}Kas
+  1''.  I(A) -> S    : A, {Ts', B, Kab}Kas
+  2''.  S    -> I(B) : {Ts'', A, Kab}Kbs
+  
+ Multiplicity attack (Lowe 1997): within the timestamp window the intruder
+ replays message 2 and B believes A has started two sessions.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

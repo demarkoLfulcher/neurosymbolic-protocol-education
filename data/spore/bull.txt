@@ -1,0 +1,55 @@
+ 
+ // Bull's Authentication Protocol 
+  
+ A, B, C, S :      principal                  
+ Kab, Kbc :        fresh symkey               
+ Na, Nb, Nc :      fresh number               
+ Kas, Kbs, Kcs :   symkey                     
+ h :               message, symkey -> message 
+  
+  A computes Xa = h((A,B,Na),Kas), (A,B,Na) 
+ 1.   A -> B  :   Xa 
+  
+  B computes Xb = h((B,C,Nb,Xa),Kbs), (B,C,Nb,Xa)
+  
+ 2.   B -> C  :   Xb 
+  
+  C computes Xc = h((C,S,Nc,Xb),Kcs), (C,S,Nc,Xb)
+  
+ 3.   C -> S  :   Xc 
+  
+  
+ 4.   S -> C  :   A, B, Kab xor h(Na,Kas), {A,B,Na}Kab, 
+                  B, A, Kab xor h(Nb,Kbs), {B,A,Nb}Kab, 
+                  B, C, Kbc xor h(Nb,Kbs), {B,C,Nb}Kbc, 
+                  C, B, Kbc xor h(Nc,Kcs), {C,B,Nc}Kbc  
+ 5.   C -> B  :   A, B, Kab xor h(Na,Kas), {A,B,Na}Kab, 
+                  B, A, Kab xor h(Nb,Kbs), {B,A,Nb}Kab, 
+                  B, C, Kbc xor h(Nb,Kbs), {B,C,Nb}Kbc  
+ 6.   B -> A  :   A, B, Kab xor h(Na,Kas), {A,B,Na}Kab 
+  
+ // Requirements 
+ Kab must be known only by A and B (and S); Kbc must be known only by B and C
+ (and S).
+ Each principal should be assured that its key with each neighbour in the
+ chain is fresh (bound to its own nonce) and was issued by S.
+ Each principal should authenticate its neighbours.
+  
+ // Claimed attacks 
+ Key disclosure attack (Ryan, Schneider 1998): because session keys are
+ blinded with xor, a principal who legitimately learns one key can recover its
+ neighbours' keys. C knows Kbc and receives Kbc xor h(Nb,Kbs), so C computes
+ h(Nb,Kbs) = Kbc xor (Kbc xor h(Nb,Kbs)); C then computes
+ Kab = (Kab xor h(Nb,Kbs)) xor h(Nb,Kbs), a key it should never learn.
+ By induction any principal in the chain can learn every key.
+ Remark: Paulson verified the original recursive protocol with encryption in
+ place of xor; the flaw comes from the xor instantiation.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

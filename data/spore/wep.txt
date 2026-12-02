@@ -1,0 +1,34 @@
+ 
+ // Wired Equivalent Privacy Protocol 
+  
+ A, B :   principal                  
+ Kab :    symkey                     
+ RC4 :    message, symkey -> message 
+ C :      message -> message         
+  
+  
+ 1.   A -> B  :    v, ((M,C(M)) xor RC4(v,Kab)) 
+  
+ // Requirements 
+ Confidentiality of M between A and B.
+ Integrity of M (checksum C(M)).
+ Access control: only holders of Kab can send accepted messages.
+  
+ // Claimed attacks 
+ Attacks (Borisov, Goldberg, Wagner 2001): the initialisation vector v is
+ short and sent in clear, so keystreams repeat; the xor of two ciphertexts
+ under the same v equals the xor of their plaintexts. C is CRC-32, which is
+ linear, so an attacker can flip bits of M and correct C(M) without the key.
+ Known plaintext reveals the keystream for a v, which allows injecting
+ messages (authentication spoofing).
+ Key recovery (Fluhrer, Mantin, Shamir 2001): weaknesses in RC4 key
+ scheduling with related keys (v, Kab) let a passive attacker recover Kab.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

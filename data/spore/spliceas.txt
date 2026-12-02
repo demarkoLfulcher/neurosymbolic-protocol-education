@@ -1,0 +1,40 @@
+ 
+ // SPLICE/AS 
+  
+ S, C, AS :     principal                  
+ N1, N2, N3 :   nonce                      
+ T :            timestamp                  
+ L :            lifetime                   
+ pk, sk :       principal -> key (keypair) 
+  
+  
+ 1.   C  -> AS  :   C, S, N1                        
+ 2.   AS -> C   :   AS, {AS, C, N1, pk(S)}sk(AS)    
+ 3.   C  -> S   :   C, S, {C, T, L, {N2}pk(S)}sk(C) 
+ 4.   S  -> AS  :   S, C, N3                        
+ 5.   AS -> S   :   AS, {AS, S, N3, pk(C)}sk(AS)    
+ 6.   S  -> C   :   S, C, {S, inc(N2)}pk(C) 
+  
+ // Requirements 
+ Mutual authentication of client C and server S.
+ N2 must be known only by C and S.
+ Each party must obtain the authentic public key of the other from AS.
+  
+ // Claimed attacks 
+ Public key substitution attack (Hwang, Chen 1995): message 2 does not name
+ S, so the intruder changes S to I in message 1 and C receives pk(I) believing
+ it is pk(S). C then encrypts N2 for I, who impersonates S.
+  1.    C    -> I(AS): C, S, N1
+  1'.   I(C) -> AS   : C, I, N1
+  2.    AS   -> C    : AS, {AS, C, N1, pk(I)}sk(AS)
+ The same flaw in message 5 (C not named) lets the intruder make S use pk(I)
+ as C's key.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

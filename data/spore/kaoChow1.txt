@@ -1,0 +1,36 @@
+ 
+ // Kao Chow Authentication v.1 
+  
+ A, B, S :         principal 
+ Na, Nb :          number    
+ Kab, Kbs, Kas :   key       
+  
+  
+ 1.   A -> S  :   A, B, Na                               
+ 2.   S -> B  :   {A, B, Na, Kab}Kas, {A, B, Na, Kab}Kbs 
+ 3.   B -> A  :   {A, B, Na, Kab}Kas, {Na}Kab, Nb        
+ 4.   A -> B  :   {Nb}Kab 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ A should be assured that Kab is fresh (Na) and that B has it ({Na}Kab).
+ B should be assured that Kab is fresh and that A has it ({Nb}Kab).
+  
+ // Claimed attacks 
+ Replay of a compromised key (as in Needham-Schroeder Symmetric Key): B has
+ no way to check that message 2 is fresh, since Na is A's nonce. If an old
+ session key Kab is compromised, the intruder replays the old message 2 and
+ answers B's challenge.
+  2.    I(S) -> B    : {A, B, Na, Kab}Kas, {A, B, Na, Kab}Kbs   (old)
+  3.    B    -> I(A) : {A, B, Na, Kab}Kas, {Na}Kab, Nb
+  4.    I(A) -> B    : {Nb}Kab
+ B accepts the compromised key as a new key shared with A.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 

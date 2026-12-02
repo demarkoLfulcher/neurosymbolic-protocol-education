@@ -1,0 +1,30 @@
+ 
+ // Kao Chow Authentication v.2 
+  
+ A, B, S :         principal 
+ Na, Nb :          number    
+ Kab, Kbs, Kas :   key       
+  
+  
+ 1.   A -> S  :   A, B, Na                                         
+ 2.   S -> B  :   {A, B, Na, Kab, Kt}Kas,   {A, B, Na, Kab, Kt}Kbs 
+ 3.   B -> A  :   B, {A, B, Na, Kab, Kt}Kas, {Na, Kab}Kt, Nb       
+ 4.   A -> B  :   {Nb, Kab}Kt 
+  
+ // Requirements 
+ Kab must be known only by A, B and S.
+ Mutual authentication of A and B, with key confirmation done under a separate
+ key Kt, so that compromise of a session key Kab alone does not allow replay.
+  
+ // Claimed attacks 
+ None known. Version 2 adds Kt to remove the compromised-key replay of
+ version 1.
+   
+ // Security Protocols Open Repository 
+ // http://www.lsv.ens-cachan.fr/spore 
+   
+-----------------------------------------------------------------------
+  
+   
+              This document was translated from LaTeX by HeVeA
+              (http://pauillac.inria.fr/~maranget/hevea/index.html). 
