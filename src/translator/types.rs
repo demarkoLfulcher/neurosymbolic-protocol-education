@@ -44,12 +44,6 @@ pub enum Kind {
     Alias,
 }
 
-impl Kind {
-    pub fn is_key(&self) -> bool {
-        matches!(self, Kind::SessionKey | Kind::LongTermKey { .. } | Kind::PublicKey { .. } | Kind::PrivateKey { .. })
-    }
-}
-
 /// Where a table entry came from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "by", content = "detail", rename_all = "kebab-case")]

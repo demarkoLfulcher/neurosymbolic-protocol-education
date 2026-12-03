@@ -65,12 +65,12 @@ if step "The answers"; then
   run "cat $OUT/nspk/answers.txt"
 fi
 
-if step "The summary: goals, verdicts and explanations"; then
-  run "sed -n '/^What CPSA found/,/^Evidence/p' $OUT/nspk/summary.txt"
+if step "The summary: goals, verdicts and evidence"; then
+  run "sed -n '/^What CPSA found/,/^Roles running together/p' $OUT/nspk/summary.txt"
 fi
 
-if step "The explainer's prompt, from log.json"; then
-  run "jq -r '.llm_calls[] | select(.task==\"explain shapes\") | .prompt' $OUT/nspk/log.json"
+if step "The prompt for rewording the question stems, from log.json"; then
+  run "jq -r '.llm_calls[] | select(.task==\"question stems\") | .prompt' $OUT/nspk/log.json"
 fi
 
 echo "${bold}Done.${reset}"

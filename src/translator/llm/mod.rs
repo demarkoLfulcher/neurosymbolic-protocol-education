@@ -36,7 +36,7 @@ pub trait Llm {
     /// Identifies the model and its settings (part of the cache key).
     fn id(&self) -> String;
     fn complete(&mut self, prompt: &str) -> Result<Completion, String>;
-    /// Like `complete`, for a longer answer (explanations, stories, JSON),
+    /// Like `complete`, for a longer answer (such as JSON),
     /// with its own reasoning budget: `think_tokens = 0` skips the reasoning
     /// trace entirely, which suits writing tasks.
     fn complete_with(&mut self, prompt: &str, max_answer_tokens: usize, think_tokens: usize) -> Result<Completion, String> {

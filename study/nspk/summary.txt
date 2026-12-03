@@ -43,30 +43,6 @@ What CPSA found
   g5   HOLDS         Secrecy of Na: the adversary never learns the Na that A creates
   g6   FAILS         Secrecy of Nb: the adversary never learns the Nb that B creates
 
-Explanation
------------
-
-[g1] Authentication of S to A: HOLDS The protocol ensures that whenever A completes its run, S is
-     involved and they agree on their identities. This is supported by the server strands matching
-     in Alice's point of view.
-
-[g2] Authentication of B to A: HOLDS Similarly, whenever A completes its run, B is involved and they
-     confirm their identities, as shown by matching server strands in Alice's point of view.
-
-[g3] Authentication of A to B: FAILS The authentication fails because in Bob's point of view, the
-     server strand does not match. Specifically, Alice's b is b-0, while Bob's is b, indicating a
-     potential impersonation. This aligns with a man-in-the-middle attack.
-
-[g4] Authentication of S to B: HOLDS Whenever B completes its run, S is involved and they agree on
-     their identities, supported by matching server strands in Bob's point of view.
-
-[g5] Secrecy of Na: HOLDS The nonce Na created by A remains secret as there are no leaks; CPSA
-     analysis shows no shapes where Na could be revealed.
-
-[g6] Secrecy of Nb: FAILS The nonce Nb created by B is not secure. CPSA analysis indicates a leak,
-     specifically in label 4, where the listener might have heard Nb, indicating it could be
-     intercepted.
-
 Evidence
 --------
 
@@ -95,6 +71,6 @@ CPSA runs
    4. Combination: alice + server              complete    2 shape(s)    0.1 s   cpsa/04-combo-alice-server.txt
    5. Combination: alice + bob                 complete    2 shape(s)    0.1 s   cpsa/05-combo-alice-bob.txt
    6. Combination: server + bob                complete    2 shape(s)    0.1 s   cpsa/06-combo-server-bob.txt
-   7. Combination: alice + server + bob        complete    4 shape(s)    0.1 s   cpsa/07-combo-alice-server-bob.txt
+   7. Combination: alice + server + bob        complete    4 shape(s)    0.2 s   cpsa/07-combo-alice-server-bob.txt
    8. Leak check: na                           complete    0 shape(s)    0.1 s   cpsa/08-leak-na.txt
    9. Leak check: nb                           complete    1 shape(s)    0.1 s   cpsa/09-leak-nb.txt

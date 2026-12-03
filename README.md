@@ -11,10 +11,9 @@ It is the code for the CMSC 612 project *A Neurosymbolic Assistant for Learning 
 with CPSA*.
 
 Symbolic tools decide everything the output says is true: translation rules, the Z3 SMT solver and CPSA. The
-language model, DeepSeek-R1-Distill-Llama-8B (prompted only, run on the CPU), does three things:
+language model, DeepSeek-R1-Distill-Llama-8B (prompted only, run on the CPU), does only two things:
 
 * fills gaps in a specification that the rules cannot decide;
-* writes an explanation of each verdict;
 * rewords question stems.
 
 Each of its outputs is checked before it is used.
@@ -31,7 +30,7 @@ cpsa-tutor my_protocol.txt -o results/      # writes results/
 | `<name>.scm` | the CPSA model, with the skeletons it was analyzed with |
 | `questions.txt` | the protocol, the attack CPSA found (honest principals' events only), and the questions |
 | `answers.txt` | for each question: the answer, why, and where the answer key comes from; the BEST-fix trials; the attack with the adversary's steps |
-| `summary.txt` | the security goals, CPSA's verdict on each, an explanation, and the evidence |
+| `summary.txt` | the security goals, CPSA's verdict on each, and the evidence from its shapes |
 | `cpsa/` | CPSA's input and output for every skeleton, with diagrams when `cpsa4graph` sits next to `cpsa4` |
 | `log.json` | all of the above as data, plus every language model call (prompt, reasoning, output, verdict of the checks) |
 
@@ -46,8 +45,8 @@ Options:
 | `--model FILE` | the model file (default `models/DeepSeek-R1-Distill-Llama-8B-Q4_K_M.gguf`) |
 | `--think N`, `--threads N`, `--cache DIR` | reasoning budget for gaps, CPU threads, answer cache (default `.llm-cache/`) |
 
-With the model, a session takes about 4–5 minutes on an 8-core laptop CPU. Answers are cached, so a re-run takes
-seconds.
+With the model, a session takes about 2 minutes on an 8-core laptop CPU, almost all of it the model. Answers
+are cached, so a re-run takes seconds.
 
 `study/nspk/` and `study/spliceas/` hold example output for Needham–Schroeder public key and SPLICE/AS.
 
@@ -83,8 +82,7 @@ cargo build --release            # target/release/cpsa-tutor
    sorts. Each unsat core is minimized into a plain-language error. The model must be `sat` before CPSA runs.
 4. **CPSA** (`src/runner.rs`). One run per skeleton, with nonce checking and a time limit.
 5. **Goals** (`src/analysis.rs`). Authentication and secrecy goals come from the specification. Each verdict, and
-   its evidence, is read off CPSA's shapes. The model writes a paragraph per goal (`src/explain.rs`); a paragraph
-   is kept only if it states the computed verdict.
+   its evidence, is read off CPSA's shapes.
 6. **Questions** (`src/attack.rs`, `src/questions.rs`). In the shape of the first failing goal, the *key step* is
    the adversary event that reuses an honest message with the fewest names changed. There are five questions:
    attack step, requirement, BEST fix, secrecy and definition. Every option and every answer key is computed
@@ -97,7 +95,7 @@ cargo build --release            # target/release/cpsa-tutor
 cargo test --no-default-features
 ```
 
-There are 11 unit tests and 10 pipeline tests: translation of all 44 SPORE protocols, Z3's error messages, the
+There are 10 unit tests and 10 pipeline tests: translation of all 44 SPORE protocols, Z3's error messages, the
 attack trace and the questions, and Needham–Schroeder and SPLICE/AS end to end. The end-to-end tests need CPSA 4
 and are skipped without it.
 
@@ -109,7 +107,7 @@ and are skipped without it.
 | `src/session.rs` | the pipeline and the output files |
 | `src/translator/` | SPORE parser, type rules, gaps, the language model (`llm/`), role projection, CPSA writer |
 | `src/checker/` | the Z3 checker |
-| `src/*.rs` | skeletons, CPSA runner, goal analysis, explainer, attack trace, questions |
+| `src/*.rs` | skeletons, CPSA runner, goal analysis, attack trace, questions |
 | `data/spore/` | 44 SPORE protocols, extended with requirements and claimed attacks |
 | `study/` | example output |
 | `docs/` | the milestone supplement and the demo script |

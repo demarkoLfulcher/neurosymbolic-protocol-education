@@ -5,13 +5,12 @@
 //! | `<name>.scm` | the CPSA model, with its skeletons |
 //! | `questions.txt` | the protocol, the attack CPSA found, and the questions (no answers) |
 //! | `answers.txt` | the answer to each question, why, and where the key comes from |
-//! | `summary.txt` | the goals, CPSA's verdicts, an explanation per goal, and the evidence |
+//! | `summary.txt` | the goals, CPSA's verdict on each, and the evidence from its shapes |
 //! | `cpsa/` | CPSA's input and output for each skeleton (and diagrams, if `cpsa4graph` is next to `cpsa4`); `cpsa/fixes/` for the BEST-fix re-runs |
 //! | `log.json` | everything above as data, plus every language model call |
 
 use crate::analysis::{self, Context, Goal, Verdict};
 use crate::attack::{self, Attack};
-use crate::explain::{self, Paragraph};
 use crate::model::Model;
 use crate::questions::{self, FixTrial, Question};
 use crate::runner::{self, Outcome, Run};
@@ -35,7 +34,6 @@ pub struct Session {
     pub skeletons: Vec<Skel>,
     pub runs: Vec<Run>,
     pub goals: Vec<Goal>,
-    pub explanation: Vec<Paragraph>,
     pub combinations: Vec<String>,
     /// The attack CPSA found on the first failing authentication goal.
     pub attack: Option<Attack>,
@@ -50,7 +48,7 @@ pub struct Session {
 
 pub fn stage(n: usize, name: &str, status: &str) {
     let dots = ".".repeat(18usize.saturating_sub(name.len()));
-    eprintln!("[{n}/6] {name} {dots} {status}");
+    eprintln!("[{n}/5] {name} {dots} {status}");
 }
 
 fn write(path: &Path, text: &str) -> Result<(), String> {
@@ -124,7 +122,7 @@ pub fn run_all(cpsa: &Path, protocol_text: &str, skels: &[Skel], dir: &Path, tim
 }
 
 pub fn run(src: &str, set: &Settings, model: &mut Model) -> Result<Session, String> {
-    // [1/6] translate
+    // [1/5] translate
     let opts = Options { name: Some(set.name.clone()), retries: 1, check: true };
     let mut gaps = 0;
     let t = {
@@ -144,7 +142,7 @@ pub fn run(src: &str, set: &Settings, model: &mut Model) -> Result<Session, Stri
         eprintln!("      note: {w}");
     }
 
-    // [2/6] skeletons
+    // [2/5] skeletons
     let skels = skeletons::generate(&protocol);
     let count = |f: fn(&SkelKind) -> bool| skels.iter().filter(|s| f(&s.kind)).count();
     stage(
@@ -165,7 +163,7 @@ pub fn run(src: &str, set: &Settings, model: &mut Model) -> Result<Session, Stri
     );
     write(&model_path, &full)?;
 
-    // [3/6] Z3
+    // [3/5] Z3
     let z3 = check_model(&full);
     let status = if z3.ok() { "sat" } else { "unsat" };
     stage(3, "Z3 checks", &format!("{}/{} {status}", if z3.ok() { skels.len() } else { 0 }, skels.len()));
@@ -173,24 +171,23 @@ pub fn run(src: &str, set: &Settings, model: &mut Model) -> Result<Session, Stri
         return Err(format!("the generated model does not pass the Z3 checker:\n{}", z3.render(false)));
     }
 
-    // [4/6] CPSA
+    // [4/5] CPSA, and the goals read off its shapes
     let proto_text = runner::protocol_text(&t.cpsa)?;
     let cpsa_dir = set.out.join("cpsa");
     let runs = run_all(&set.cpsa, &proto_text, &skels, &cpsa_dir, set.time_limit);
     let shapes: usize = runs.iter().map(|r| r.shapes.len()).sum();
     let unfinished = runs.iter().filter(|r| r.outcome != Outcome::Complete).count();
-    stage(4, "cpsa", &format!("done  {}/ ({} runs, {shapes} shapes, {unfinished} unfinished)", cpsa_dir.display(), runs.len()));
-
-    // [5/6] explain
     let ctx: Context = analysis::context(&t, protocol);
     let goals = analysis::evaluate(&ctx, &runs);
-    let explanation = explain::explain(&ctx, &goals, model);
     let combinations = analysis::combinations(&runs);
-    let summary_path = set.out.join("summary.txt");
-    write(&summary_path, &summary_txt(&ctx, &t, &skels, &runs, &goals, &explanation, &combinations, &set.out))?;
-    stage(5, "explain", &format!("done  {}", summary_path.display()));
+    write(&set.out.join("summary.txt"), &summary_txt(&ctx, &t, &skels, &runs, &goals, &combinations, &set.out))?;
+    stage(
+        4,
+        "cpsa",
+        &format!("done  {}/ ({} runs, {shapes} shapes, {unfinished} unfinished); summary.txt", cpsa_dir.display(), runs.len()),
+    );
 
-    // [6/6] questions
+    // [5/5] questions
     let attack = attack::find(&ctx, &runs, &goals);
     let gen = questions::generate(
         &t,
@@ -209,7 +206,7 @@ pub fn run(src: &str, set: &Settings, model: &mut Model) -> Result<Session, Stri
     write(&set.out.join("answers.txt"), &answers_txt(&ctx, attack.as_ref(), &gen.questions, &gen.fix_trials))?;
     let reworded = gen.questions.iter().filter(|q| q.stem_by_model).count();
     stage(
-        6,
+        5,
         "questions",
         &format!(
             "done  {} and answers.txt ({} question(s), {}; {reworded} stem(s) reworded by the model)",
@@ -225,7 +222,6 @@ pub fn run(src: &str, set: &Settings, model: &mut Model) -> Result<Session, Stri
         skeletons: skels,
         runs,
         goals,
-        explanation,
         combinations,
         attack,
         questions: gen.questions,
@@ -261,8 +257,7 @@ pub fn headline(s: &Session) -> String {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn summary_txt(ctx: &Context, t: &Translation, skels: &[Skel], runs: &[Run], goals: &[Goal], expl: &[Paragraph], combos: &[String], out: &Path) -> String {
+fn summary_txt(ctx: &Context, t: &Translation, skels: &[Skel], runs: &[Run], goals: &[Goal], combos: &[String], out: &Path) -> String {
     let mut s = heading(&format!("{}: summary", ctx.spec.title), '=');
     s.push_str(&heading("The protocol", '-'));
     s.push_str(&ctx.spec.listing());
@@ -296,12 +291,6 @@ fn summary_txt(ctx: &Context, t: &Translation, skels: &[Skel], runs: &[Run], goa
         s.push_str(&format!("  {:<4} {:<13} {}\n", g.id, g.verdict.word().to_uppercase(), g.statement));
     }
     s.push('\n');
-    s.push_str(&heading("Explanation", '-'));
-    for p in expl {
-        let mark = if p.by_model { "" } else { " (Built from the evidence: no model text passed the checks.)" };
-        s.push_str(&wrap(&format!("[{}] {}{mark}", p.goal, p.text), 100, "     "));
-        s.push_str("\n\n");
-    }
     s.push_str(&heading("Evidence", '-'));
     for g in goals {
         s.push_str(&wrap(&format!("  {}: {}", g.id, g.evidence.join("; ")), 100, "      "));

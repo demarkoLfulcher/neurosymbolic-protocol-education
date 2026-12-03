@@ -124,7 +124,7 @@ pub struct Goal {
     pub kind: GoalKind,
     pub statement: String,
     pub verdict: Verdict,
-    /// Facts read off the shapes, for the explainer and the student.
+    /// Facts read off the shapes, shown to the student with the verdict.
     pub evidence: Vec<String>,
     /// Index of the run that decides it.
     pub run: Option<usize>,

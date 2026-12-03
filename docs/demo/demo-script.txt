@@ -11,7 +11,7 @@ Each segment lists three things:
 
 - SHOW: what is on screen;
 - RUN: the step of demo.sh, if any;
-- SAY: the narration, about 590 words in all. At a normal pace that fills about four minutes, which leaves time
+- SAY: the narration, about 570 words in all. At a normal pace that fills about four minutes, which leaves time
   for the commands to run.
 
 Before recording
@@ -48,8 +48,8 @@ SAY:
     back three text files: a CPSA model of the protocol, practice questions about the attacks CPSA finds, and
     the answers, each with where its answer key came from.
 
-    Symbolic tools decide everything that's true. The language model only fills gaps, explains, and words
-    questions, and every output is checked. I picture students using it in a course like UMBC's Protocol Analysis
+    Symbolic tools decide everything that's true. The language model only fills gaps and words questions, and
+    every output is checked. I picture students using it in a course like UMBC's Protocol Analysis
     Lab, to practise before they write models of their own.
 
 Part 2: Algorithm explanation (0:45-3:15)
@@ -68,7 +68,7 @@ SAY:
     rules allow, and few-shot examples. The model must end with ANSWER and one option. A validator accepts only a
     listed option, retries once, and then falls back to a default. On 12 gaps, the model matches my reference on 11.
 
-SHOW: src/translator/llm/deepseek.rs, the run function (line 189).
+SHOW: src/translator/llm/deepseek.rs, the run function (line 188).
 
 SAY:
 
@@ -96,8 +96,7 @@ SHOW: src/attack.rs at the key step (line 218), then src/questions.rs, fix_quest
 SAY:
 
     A deterministic generator writes the skeletons, and CPSA runs on each one, using my local CPSA 4. Authentication
-    and secrecy goals come from the specification, and each verdict is read off CPSA's shapes. The model then
-    writes a paragraph per goal, and it's kept only if it states the computed verdict.
+    and secrecy goals come from the specification, and each verdict, with its evidence, is read off CPSA's shapes.
 
     For questions, I find the adversary's key step in the attack shape. Every answer key is computed. For the
     best-fix question, each option changes the protocol, and CPSA re-runs it: the right answer makes the goal hold,
@@ -113,8 +112,8 @@ RUN: step 4 (cpsa-tutor data/spore/nspk.txt).
 
 SAY:
 
-    Here's a full run on Needham-Schroeder public key. Six stages: translation, 9 skeletons, Z3, CPSA with 14
-    shapes, the explanation, and the questions. CPSA tried 12 fixes, and only adding B's name to message 6 works.
+    Here's a full run on Needham-Schroeder public key. Five stages: translation, 9 skeletons, Z3, CPSA with 14
+    shapes, and the questions. CPSA tried 12 fixes, and only adding B's name to message 6 works.
     That's Lowe's fix. It wrote the model, the questions and the answers as separate files.
 
 The questions (3:45-4:20)
@@ -144,8 +143,8 @@ Wrap-up (4:50-5:00)
 
 SAY:
 
-    Rules, Z3 and CPSA decide what's true, and the model only fills gaps, explains and words questions. The code is
-    on GitHub. Thanks for watching.
+    Rules, Z3 and CPSA decide what's true, and the model only fills gaps and words questions. The code is on
+    GitHub. Thanks for watching.
 
 Timing cheat sheet
 ------------------
@@ -162,4 +161,4 @@ Timing cheat sheet
   Wrap-up                        4:50    none
 
 To redo a part, list just its steps, for example: docs/demo/demo.sh 4 5 6
-Steps 3, 7 and 8 (the Kerberos model, the summary, the explainer's prompt) are extras for a longer video.
+Steps 3, 7 and 8 (the Kerberos model, the summary, the question-stem prompt) are extras for a longer video.

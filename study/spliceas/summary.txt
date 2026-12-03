@@ -44,28 +44,6 @@ What CPSA found
   g4   FAILS         Authentication of AS to S: whenever S completes its run, AS took part, agreeing on who both of them are
   g5   FAILS         Secrecy of N2: the adversary never learns the N2 that C creates
 
-Explanation
------------
-
-[g1] Authentication of AS to C: fails. The evidence indicates that in shape 1 (label 1) from C's
-     point of view, authentication fails. C incorrectly uses S's public key as their own, and
-     there's no server strand, meaning AS didn't authenticate with C. This aligns with the public
-     key substitution attack where the intruder impersonates S, allowing them to use S's key.
-
-[g2] Authentication of S to C: fails. Shape 1 (label 1) from C's POV shows violation. C uses S's
-     key, and no server strand exists, so S didn't authenticate with C. This is the same attack as
-
-[g3] Authentication of C to S: fails. Shape 1 (label 2) from the server's POV shows violation. S
-     uses C's public key, and C's strand shows S as S-0, while S's own S is different. This suggests
-     the intruder can impersonate S and C.
-
-[g4] Authentication of AS to S: fails. Shape 1 (label 2) from the server's POV indicates violation.
-     AS's authentication attempt fails, and S's key is misused, showing AS can't properly
-     authenticate S. This is linked to the same impersonation attack.
-
-[g5] Secrecy of N2: fails. The evidence shows a leak where N2 is heard by the adversary. This
-     indicates the intruder can learn N2, which should be known only by C and S.
-
 Evidence
 --------
 
@@ -96,7 +74,7 @@ CPSA runs
    4. Combination: c + as                      complete    4 shape(s)    0.1 s   cpsa/04-combo-c-as.txt
    5. Combination: c + server                  complete    4 shape(s)    0.2 s   cpsa/05-combo-c-server.txt
    6. Combination: as + server                 complete    2 shape(s)    0.1 s   cpsa/06-combo-as-server.txt
-   7. Combination: c + as + server             complete    8 shape(s)    0.3 s   cpsa/07-combo-c-as-server.txt
+   7. Combination: c + as + server             complete    8 shape(s)    0.5 s   cpsa/07-combo-c-as-server.txt
    8. Leak check: n1                           complete    1 shape(s)    0.1 s   cpsa/08-leak-n1.txt
    9. Leak check: n2                           complete    1 shape(s)    0.1 s   cpsa/09-leak-n2.txt
   10. Leak check: n3                           complete    1 shape(s)    0.1 s   cpsa/10-leak-n3.txt

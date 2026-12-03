@@ -15,7 +15,7 @@ Reads a protocol in SPORE's Alice-and-Bob notation and writes, to DIR
   <name>.scm      the CPSA model, with its skeletons
   questions.txt   the protocol, the attack CPSA found, and the questions
   answers.txt     the answers, why, and where each answer key comes from
-  summary.txt     the security goals, CPSA's verdicts and an explanation
+  summary.txt     the security goals, CPSA's verdict on each, and the evidence
   cpsa/           CPSA's input and output for each skeleton
   log.json        everything as data, with every language model call
 
@@ -140,7 +140,7 @@ fn run() -> Result<(), String> {
         (format!("{name}.scm"), "the CPSA model, with its skeletons".to_string()),
         ("questions.txt".into(), format!("{} question(s)", s.questions.len())),
         ("answers.txt".into(), "their answers".into()),
-        ("summary.txt".into(), "goals, verdicts and explanations".into()),
+        ("summary.txt".into(), "goals, verdicts and evidence".into()),
     ];
     let w = files.iter().map(|(f, _)| f.len()).max().unwrap_or(0);
     for (f, what) in files {

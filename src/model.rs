@@ -1,6 +1,6 @@
-//! Access to the language model for the explainer and the question
-//! generator. Every call is logged for the study report;
-//! callers validate what comes back and fall back to templates.
+//! Access to the language model for the question generator, which asks it
+//! to reword question stems. Every call is logged in `log.json`; callers
+//! validate what comes back and fall back to templates.
 
 use serde::Serialize;
 use crate::translator::Llm;

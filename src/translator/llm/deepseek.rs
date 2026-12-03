@@ -20,7 +20,6 @@ use std::num::NonZeroU32;
 use std::path::PathBuf;
 use std::time::Instant;
 
-pub const MODEL_NAME: &str = "DeepSeek-R1-Distill-Llama-8B";
 pub const DEFAULT_MODEL_FILE: &str = "models/DeepSeek-R1-Distill-Llama-8B-Q4_K_M.gguf";
 
 #[derive(Clone, Debug)]
