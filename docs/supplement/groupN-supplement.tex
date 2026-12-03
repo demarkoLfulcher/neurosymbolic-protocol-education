@@ -11,7 +11,6 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{caption}
-\usepackage[section]{placeins}
 \renewcommand{\arraystretch}{1.18}
 \newcommand{\opt}[1]{\texttt{-{}-#1}}
 \usepackage{tikz}
@@ -32,9 +31,10 @@
 \renewcommand{\headrulewidth}{0pt}
 \fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\milestone-\thepage}}
 
-\setlist{itemsep=2pt, topsep=4pt}
+\setlist{itemsep=1pt, topsep=3pt, parsep=0pt}
 \captionsetup{font=small}
 \setlength{\parskip}{0pt}
+
 
 \begin{document}
 \thispagestyle{first}
@@ -47,96 +47,46 @@
 \vspace{2pt}
 \end{minipage}}
 
-\vspace{1.2cm}
+\vspace{0.6cm}
 \begin{center}
-{\LARGE CPSA Tutor: A Neurosymbolic Assistant for Learning\\[4pt] Cryptographic Protocol Analysis}\\[0.8cm]
-{\large DeMarko Fulcher}\\[0.6cm]
-{\large CSEE Department\\
-University of Maryland, Baltimore County (UMBC)\\
-Baltimore, Maryland 21250 USA\\
-email: \{demarkf1\}@umbc.edu\\
-\textbf{Supervising Faculty}\\
-Lara Martin (UMBC)}\\[0.8cm]
-{\large December 1, 2026}
+{\LARGE CPSA Tutor: A Neurosymbolic Assistant for Learning\\[4pt] Cryptographic Protocol Analysis}\\[0.5cm]
+{\large DeMarko Fulcher}\\[0.2cm]
+CSEE Department, University of Maryland, Baltimore County (UMBC), Baltimore, Maryland 21250 USA\\
+email: \{demarkf1\}@umbc.edu \quad\textbullet\quad \textbf{Supervising Faculty:} Lara Martin (UMBC)\\[0.2cm]
+December 1, 2026
 \end{center}
 
-\vspace{0.6cm}
-\noindent\textbf{Track:} Demo\\[4pt]
-\noindent\textbf{Keywords}\\
-Cryptographic Protocol Analysis, CPSA, Strand Spaces, Computer Science Education, Neurosymbolic Methods,
-Question Generation, SMT, Z3
+\noindent\textbf{Track:} Demo \quad \textbf{Keywords:} Cryptographic Protocol Analysis, CPSA, Strand Spaces,
+Computer Science Education, Neurosymbolic Methods, Question Generation, SMT, Z3
 
 % ---------------------------------------------------------------------------
 \section{Title}
 
-We call the system \textbf{CPSA Tutor}. Its command-line tool is \texttt{cpsa-tutor}. The full title is
-\emph{CPSA Tutor: A Neurosymbolic Assistant for Learning Cryptographic Protocol Analysis}.
-
-A student gives CPSA Tutor a protocol in the Alice-and-Bob notation of the Security Protocols Open Repository
-(SPORE) \citep{spore}. The tutor then does five things:
-\begin{enumerate}
-  \item it translates the protocol into a model for the Cryptographic Protocol Shapes Analyzer (CPSA)
-    \citep{cpsa};
-  \item it checks the model with the Z3 SMT solver \citep{z3};
-  \item it runs CPSA;
-  \item it explains which security goals hold;
-  \item it writes practice questions about the protocol and the attacks CPSA found. Each question has an
-    answer key that a symbolic tool computed.
-\end{enumerate}
-A second mode, \texttt{check}, gives feedback on a CPSA model the student wrote.
-
-One change since the midterm report affects the title: the system no longer narrates a scenario story. The
-questions are now generated directly from the protocol specification and from CPSA's attack shapes.
-Section~\ref{sec:changes} explains why.
+We call the system \textbf{CPSA Tutor}. Its command-line tool is \texttt{cpsa-tutor}. A student gives it a
+protocol in the Alice-and-Bob notation of the Security Protocols Open Repository (SPORE) \citep{spore}. CPSA Tutor
+translates it into a model for the Cryptographic Protocol Shapes Analyzer (CPSA) \citep{cpsa}, checks the model with
+the Z3 SMT solver \citep{z3}, and runs CPSA. It then writes practice questions about the protocol and the attacks
+CPSA found. Each question has an answer key computed by a symbolic
+tool.
+A second mode, \texttt{check}, gives feedback on a CPSA model the student wrote. Since the midterm report we
+dropped the scenario story; the questions now come directly from the specification and CPSA's attack shapes
+(Section~\ref{sec:diagram}).
 
 % ---------------------------------------------------------------------------
 \section{Repository}
 
-The code is at
-\begin{center}
-\url{https://github.com/demarkoLfulcher/neurosymbolic-protocol-education}
-\end{center}
-It is a set of three Rust crates and the dataset (Table~\ref{tab:repo}). The root \texttt{README.md} gives the
-project overview and a quick start. Each crate's \texttt{README.md} explains that component's algorithms, results
-and tests.
-
-\begin{table}[h]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-Directory & Contents \\
-\midrule
-\texttt{tutor/} & \texttt{cpsa-tutor}, the command-line tool: skeleton generator, CPSA runner, shape analysis, attack
-  trace, explainer, question generator, and the \texttt{explain} and \texttt{check} modes \\
-\texttt{translator/} & \texttt{spore2cpsa}: the SPORE parser and normalizer, and the neurosymbolic translator,
-  including the in-process language model and its answer cache \\
-\texttt{z3-checker/} & \texttt{cpsa-z3check}: the Z3 checker for CPSA models \\
-\texttt{data/spore/} & the 44 SPORE protocols, extended with requirements and claimed attacks \\
-\texttt{scripts/} & \texttt{download-model.sh}, which fetches and checks the model weights \\
-\texttt{study/} & example study folders written by \texttt{cpsa-tutor}: SPLICE/AS and Needham--Schroeder \\
-\bottomrule
-\end{tabularx}
-\caption{Repository layout.}
-\label{tab:repo}
-\end{table}
-
-\noindent Building and running takes four commands:
-\begin{center}\small
-\begin{tabular}{@{}l@{}}
-\texttt{scripts/download-model.sh} \\
-\texttt{cd tutor \&\& cargo build -{}-release} \\
-\texttt{cpsa-tutor explain data/spore/nspk.txt -{}-out study/nspk} \\
-\texttt{cpsa-tutor check my\_nspk.scm -{}-against data/spore/nspk.txt}
-\end{tabular}
-\end{center}
+The code is at \url{https://github.com/demarkoLfulcher/neurosymbolic-protocol-education}. It holds three Rust
+crates and the dataset: \texttt{tutor/} (the command-line tool), \texttt{translator/} (the SPORE parser and the
+neurosymbolic translator), \texttt{z3-checker/} (the Z3 checker), \texttt{data/spore/} (the 44 SPORE protocols, with
+requirements and claimed attacks) and \texttt{study/} (example study folders for SPLICE/AS and Needham--Schroeder).
+The root \texttt{README.md} gives the overview and a quick start, and each crate's \texttt{README.md} explains its
+algorithms, results and tests.
 
 % ---------------------------------------------------------------------------
 \section{System Diagram}
+\label{sec:diagram}
 
-Figure~\ref{fig:system} shows every component of the system. Each box names the source file that implements
-it. Figures~\ref{fig:z3} and~\ref{fig:questions} expand the two components with the most internal structure: the
-Z3 checker and the question generator. Table~\ref{tab:llm} lists where the language model is used and what checks
-its output.
+Figure~\ref{fig:system} shows every component, with the source file that implements it.
 
 \begin{figure}[p]
 \centering
@@ -183,35 +133,30 @@ its output.
 \node[box] (skel) at (0,-5.8) {\textbf{Skeleton generator}\\\texttt{skeletons.rs}\\a point of view per role,
   role combinations, leak checks};
 \node[box] (z3) at (4,-5.8) {\textbf{Z3 checker}\\crate \texttt{cpsa-z3-checker}\\sorts, declarations,
-  skeletons, origination (Fig.~\ref{fig:z3})};
+  skeletons, origination};
 \node[ext] (cpsa) at (8,-5.8) {\textbf{CPSA runner}\\\texttt{runner.rs}\\\texttt{cpsa4 -c}, time limit; shapes
   read back; diagrams};
 \node[box] (ana) at (12,-5.8) {\textbf{Shape analysis}\\\texttt{analysis.rs}\\goals from the spec; verdict and
   evidence per goal};
-\node[llm] (expl) at (12,-9.2) {\textbf{Explainer}\\\texttt{explain.rs}\\a paragraph per goal, kept only if it
-  states the verdict};
-\node[box] (att) at (8,-9.2) {\textbf{Attack trace}\\\texttt{attack.rs}\\adversary events and the key step
-  (Section~\ref{sec:attack})};
-\node[mixed] (qgen) at (4,-9.2) {\textbf{Question generator}\\\texttt{questions.rs}\\symbolic keys; the LLM
-  rewords stems (Fig.~\ref{fig:questions})};
-\node[data] (out) at (0,-9.2) {\textbf{Study folder}\\model \texttt{.scm}, \texttt{cpsa/}, \texttt{summary.md},
+\node[box] (att) at (12,-9.2) {\textbf{Attack trace}\\\texttt{attack.rs}\\adversary events and the key step};
+\node[mixed] (qgen) at (6,-9.2) {\textbf{Question generator}\\\texttt{questions.rs}\\symbolic keys; the LLM
+  rewords stems};
+\node[data] (out) at (0,-9.2) {\textbf{Study folder}\\model \texttt{.scm}, \texttt{cpsa/},
   \texttt{questions.md}, \texttt{report.json}};
 \draw[arr] (emit) -- node[lbl, right] {\texttt{defprotocol}} (skel);
 \draw[arr] (skel) -- (z3);
 \draw[arr] (z3) -- node[lbl, above] {sat} (cpsa);
 \draw[arr] (cpsa) -- node[lbl, above] {shapes} (ana);
-\draw[arr] (ana) -- node[lbl, right] {goals} (expl);
-\draw[arr] (ana) -- node[lbl, sloped, above] {failing goal} (att);
+\draw[arr] (ana) -- node[lbl, right] {failing goal} (att);
 \draw[arr] (att) -- (qgen);
 \draw[arr] (qgen) -- (out);
-\draw[arr] (expl.south) -- ++(0,-0.45) -| node[lbl, pos=0.25, below] {\texttt{summary.md}} (out.south);
-\draw[back, dashed] (qgen.north east) -- node[lbl, sloped, below, pos=0.45] {fix trials} (cpsa.south west);
+\draw[back, dashed] (qgen.north east) -- node[lbl, right, pos=0.5] {fix trials} (cpsa.south);
 % ---- check mode
-\node[data] (stud) at (0,-13.0) {\textbf{Student's model}\\a \texttt{.scm} file the student wrote};
-\node[box] (cz3) at (4,-13.0) {\textbf{Z3 checker}\\errors in plain language: role, event, term, hint};
-\node[box] (match) at (8,-13.0) {\textbf{Role and variable matching}\\\texttt{check.rs}\\by name, else by
+\node[data] (stud) at (0,-12.4) {\textbf{Student's model}\\a \texttt{.scm} file the student wrote};
+\node[box] (cz3) at (4,-12.4) {\textbf{Z3 checker}\\errors in plain language: role, event, term, hint};
+\node[box] (match) at (8,-12.4) {\textbf{Role and variable matching}\\\texttt{check.rs}\\by name, else by
   trace shape};
-\node[ext] (cmp) at (12,-13.0) {\textbf{CPSA on both models}\\same skeletons; per goal: same or
+\node[ext] (cmp) at (12,-12.4) {\textbf{CPSA on both models}\\same skeletons; per goal: same or
   \textsc{different}};
 \draw[arr] (stud) -- (cz3);
 \draw[arr] (cz3) -- node[lbl, above] {sat} (match);
@@ -220,393 +165,120 @@ its output.
 % ---- bands
 \begin{scope}[on background layer]
   \node[band, fit=(spec)(gaps)(fill)(emit)] (b1) {};
-  \node[band, fit=(skel)(ana)(expl)(out)] (b2) {};
+  \node[band, fit=(skel)(ana)(att)(out)] (b2) {};
   \node[band, fit=(stud)(cmp)] (b3) {};
 \end{scope}
 \node[bandlabel] at (b1.north east) {Neurosymbolic translator \quad crate \texttt{spore-translator}};
 \node[bandlabel] at (b2.north east) {\texttt{cpsa-tutor explain} \quad crate \texttt{cpsa-tutor}};
 \node[bandlabel] at (b3.north east) {\texttt{cpsa-tutor check}};
 % ---- model note
-\node[ext, text width=15.4cm, minimum height=0cm, align=left, anchor=north] at (6,-14.6)
-  {\textbf{Language model.} Every shaded box calls one model: DeepSeek-R1-Distill-Llama-8B, 4-bit (Q4\_K\_M),
-  prompted only and run in process through llama.cpp on a laptop CPU. Each task has its own reasoning budget (512
-  tokens for gaps, 256 for explanations, none for stems). Every prompt starts with the same block (the protocol,
+\node[ext, text width=15.4cm, minimum height=0cm, align=left, anchor=north] at (6,-14.0)
+  {\textbf{Language model.} The shaded and dashed boxes call one model: DeepSeek-R1-Distill-Llama-8B, 4-bit
+  (Q4\_K\_M), prompted only and run in process through llama.cpp on a laptop CPU. Each task has its own reasoning
+  budget (512 tokens for gaps, none for question stems). Every prompt starts with the same block (the protocol,
   requirements and claimed attacks), which stays in the KV cache. Answers are cached on disk, keyed by a SHA-256
   hash of the prompt.};
 \end{tikzpicture}
 \caption{CPSA Tutor. Shaded boxes use the language model, the dashed box combines rules with the model, gray
 boxes run CPSA, yellow boxes are files, and plain boxes are deterministic code. Blue arrows go back to an earlier
 stage. In \texttt{explain} mode the translator's output flows through the skeleton generator, Z3 and CPSA to the
-explainer and the question generator. In \texttt{check} mode the student's model and the reference model go
+attack trace and the question generator. In \texttt{check} mode the student's model and the reference model go
 through the same skeletons and CPSA, and their verdicts are compared.}
 \label{fig:system}
 \end{figure}
 
-\subsection{Walking Through Figure~\ref{fig:system}}
+\paragraph{Translator.} Type rules map SPORE types to CPSA sorts. Whatever the rules cannot decide becomes a
+\emph{gap} with a closed set of options: an undeclared identifier, a function symbol, the owner of a key, or an
+informal line. The model picks one option. Its answer must name a listed option; a rejected answer is asked again
+once, then a default is used. Role projection turns each line \texttt{A -> B: m} into a \texttt{send} and a
+\texttt{recv}. A part a role cannot read becomes an opaque \texttt{mesg} variable, and a public key in a
+certificate that does not name its owner becomes an \texttt{akey} variable.
 
-\paragraph{Translator.} The parser and normalizer read a SPORE file, repairing irregularities such as
-inconsistent message labels and wrapped lines. Type rules map each SPORE type to a CPSA sort. Whatever the rules
-cannot decide becomes a \emph{gap}, a question with a closed set of options:
+\paragraph{Explain mode.} Every model gets the same skeletons: a point of view per role, every combination of
+roles, and a leak check per fresh value. The Z3 checker gives each variable a constant over CPSA's sorts; each
+declaration is a tracked fact and each use a tracked requirement. Every unsat core is minimized, deleting
+requirements before facts, so that the error points at the use. CPSA then runs once per skeleton. The shape
+analysis derives authentication and secrecy goals from the specification and reads each verdict and its evidence
+off the shapes.
+
+\paragraph{Attack trace and questions.} In the shape of the first failing goal, a receive that no strand sent in
+exactly that form was delivered by the adversary. The \emph{key step} is the adversary event that reuses an honest
+principal's message with the fewest names changed. For Needham--Schroeder this is the re-encryption of A's message 3
+for B \citep{lowe96}; for SPLICE/AS it is changing S to S$'$ in message 1. From these, the question generator writes
+five questions, all keyed symbolically:
 \begin{itemize}
-  \item an undeclared identifier;
-  \item a function symbol;
-  \item the owner of a key;
-  \item an informal line such as ``A computes \dots''.
+  \item \textbf{attack step}: where a message came from; each distractor is refuted by the shape;
+  \item \textbf{requirement}: which goal the attack violates;
+  \item \textbf{BEST fix}: each option adds a name inside one encryption and is re-run in CPSA; the key makes the
+    goal hold, and every distractor still fails;
+  \item \textbf{secrecy}: which values leak, from the leak checks;
+  \item \textbf{definition}: the CPSA events for one message.
 \end{itemize}
-The language model picks one option per gap. Its answer must name a listed option. A rejected answer is asked
-again once, with the reason; if it is still invalid, the gap's default option is used. Accepted answers go back
-into the type table, so the rest of the translation is rules again.
+The model only rewords the stems. A rewording is kept if it keeps the message notation and does not contain the
+answer.
 
-Role projection turns each line \texttt{A -> B: m} into a \texttt{send} in A's role and a \texttt{recv} in B's. A
-knowledge analysis decides what each role can read. A part a role can neither decrypt nor build becomes an opaque
-\texttt{mesg} variable, and a public key received in a certificate that does not name its owner becomes an
-\texttt{akey} variable.
+\paragraph{Check mode.} The student's model goes through Z3, its roles are matched to the reference roles, and
+both models go through the same skeletons and CPSA. A SPLICE/AS model that writes \texttt{(pubk s)} for the
+certified key is flagged \textsc{different}: it hides the key-substitution attack.
 
-\paragraph{Explain mode.} The skeleton generator adds the same kinds of skeleton to every model:
-\begin{itemize}
-  \item a point of view per role;
-  \item every combination of roles;
-  \item a leak check per fresh value.
-\end{itemize}
-The Z3 checker must report \texttt{sat} before CPSA runs. CPSA runs once per skeleton, with nonce checking and a
-time limit.
-
-The shape analysis derives the goals from the specification. An authentication goal asks whether a partner
-strand agrees on who both principals are. A secrecy goal asks whether a fresh value can leak. The analysis then
-reads each goal's verdict and evidence off the shapes. The explainer turns these into prose. The attack trace and
-the question generator turn the shape of the first failing goal into questions (Section~\ref{sec:attack}).
-
-\paragraph{Check mode.} A student's model first goes through the Z3 checker. Then each of the student's roles is
-matched to a role of the reference model, by name or else by the shape of its trace. Both models get the same
-skeletons and go through CPSA, and the verdicts are compared goal by goal. For example, a SPLICE/AS model that
-writes \texttt{(pubk s)} for the certified key is flagged \textsc{different}: that model hides the key-substitution
-attack.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  box/.style={draw=black!55, rounded corners=2pt, align=center, text width=3.1cm, minimum height=1.45cm,
-    inner sep=3pt, fill=white},
-  data/.style={box, rounded corners=0pt, fill=yellow!10},
-  arr/.style={-{Stealth[length=2mm]}, black!60, thick},
-  lbl/.style={font=\scriptsize, text=black!65, fill=white, inner sep=1pt}
-]
-\node[data] (in) at (0,0) {\textbf{CPSA model}\\generated, or written by a student};
-\node[box] (rd) at (4,0) {\textbf{Reader}\\\texttt{sexpr.rs}\\S-expressions with source positions};
-\node[box] (ld) at (8,0) {\textbf{Loader}\\\texttt{load.rs}\\expands \texttt{defmacro}; protocols, roles,
-  skeletons; flags unsupported features};
-\node[box] (cg) at (12,0) {\textbf{Constraint generator}\\\texttt{constraints.rs}\\a sort per variable;
-  tracked facts and requirements};
-\node[box] (og) at (8,-2.6) {\textbf{Origination}\\\texttt{origination.rs}\\\texttt{uniq-orig} originates;
-  \texttt{non-orig} never carried; \texttt{mesg} acquired};
-\node[box] (sv) at (12,-2.6) {\textbf{Solver}\\\texttt{solver.rs}\\\texttt{check\_assumptions} over labels
-  $t_i \Rightarrow c_i$; core-guided enumeration};
-\node[box] (mn) at (12,-5.2) {\textbf{Core minimizer}\\deletion-based; deletes requirements before facts};
-\node[data] (dg) at (8,-5.2) {\textbf{Diagnostics}\\role, event, term, hint, unsat core; text or JSON};
-\node[box, text width=7.0cm, align=left, anchor=east, font=\scriptsize] (ex) at (5.9,-3.9) {\textbf{Example}
-  (the midterm mock-up). The minimal core has two constraints:\\[2pt]
-  \quad $t_{1}$: \texttt{a} is declared \texttt{name} in role \texttt{bob}\\
-  \quad $t_{2}$: the key of \texttt{(enc (cat na nb) a)} is not a name\\[3pt]
-  \texttt{error: Role bob, event 4: (enc (cat na nb) a)}\\
-  \texttt{\ \ \ \ uses the name a as a key}\\
-  \texttt{\ \ \ \ Did you mean (pubk a)?}};
-\draw[arr] (in) -- (rd);
-\draw[arr] (rd) -- (ld);
-\draw[arr] (ld) -- (cg);
-\draw[arr] (ld) -- (og);
-\draw[arr] (cg) -- (sv);
-\draw[arr] (sv) -- node[lbl, right] {unsat} (mn);
-\draw[arr] (mn) -- node[lbl, above] {core} (dg);
-\draw[arr] (og) -- (dg);
-\draw[arr, dashed] (dg.west) -- ++(-0.6,0) |- (ex.east);
-\end{tikzpicture}
-\caption{The Z3 checker. Each variable gets a Z3 constant over the sorts \texttt{name}, \texttt{text},
-\texttt{data}, \texttt{skey}, \texttt{akey} and \texttt{mesg}. Each declaration is a tracked fact, and each use
-(an argument of \texttt{pubk}, the key of an \texttt{enc}, an annotation, a skeleton binding) is a tracked
-requirement. The solver finds every conflict, blocking each core in turn. Each core is minimized, deleting
-requirements before facts so that the error points at the use rather than the declaration. Origination conditions
-are properties of a single trace, so they are computed directly.}
-\label{fig:z3}
-\end{figure}
-
-\subsection{The Attack Trace and the Question Generator}
-\label{sec:attack}
-
-\paragraph{Attack trace.} The attack is the shape of the first failing authentication goal. Its regular nodes
-become events. A receive whose message no strand sent in exactly that form was delivered by the adversary, so an
-adversary event is inserted before it. Events are numbered in an order the shape allows.
-
-The \emph{key step} is the adversary event that reuses an honest principal's earlier message with the fewest atoms
-changed, or unchanged but delivered to someone else. The earlier message must precede the adversary event in the
-shape. This rule finds the steps the literature describes:
-\begin{itemize}
-  \item \textbf{Needham--Schroeder:} the adversary re-encrypts A's message 3, \texttt{(enc na a (pubk b-0))}, for
-    \texttt{b} \citep{lowe96}.
-  \item \textbf{SPLICE/AS:} the adversary changes \texttt{s} to \texttt{s-0} in C's message 1, so AS certifies the
-    wrong key.
-\end{itemize}
-
-\paragraph{Questions.} Figure~\ref{fig:questions} shows how the questions are built. Every option and every answer
-key is generated symbolically, and each distractor is wrong for a reason a symbolic tool can show
-(Table~\ref{tab:qtypes}). The language model only rewords the stems. A rewording is kept only if it passes the stem
-checks; otherwise the template stem is used.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  box/.style={draw=black!55, rounded corners=2pt, align=center, text width=3.1cm, minimum height=1.45cm,
-    inner sep=3pt, fill=white},
-  llm/.style={box, draw=blue!70!black, fill=blue!8},
-  ext/.style={box, fill=black!7},
-  data/.style={box, rounded corners=0pt, fill=yellow!10},
-  arr/.style={-{Stealth[length=2mm]}, black!60, thick},
-  back/.style={-{Stealth[length=2mm]}, blue!70!black, thick},
-  lbl/.style={font=\scriptsize, text=black!65, fill=white, inner sep=1pt}
-]
-\node[data] (spec) at (0,0) {\textbf{Protocol spec}\\message lines, requirements};
-\node[box] (goals) at (0,-2.3) {\textbf{Goals}\\\texttt{analysis.rs}\\verdicts and evidence, incl.\ leak checks};
-\node[box] (att) at (0,-4.6) {\textbf{Attack trace}\\\texttt{attack.rs}\\events, adversary events, key step};
-\node[box, text width=5.0cm, align=left] (tmpl) at (5.4,-2.3) {\textbf{Template questions, symbolic keys}\\[2pt]
-  Attack step: from the shape\\
-  Requirement: the goal the attack violates\\
-  BEST fix: CPSA re-runs (below)\\
-  Secrecy: the leak-check runs\\
-  Definition: events in the CPSA model};
-\node[llm, text width=3.6cm] (rw) at (11.6,0.2) {\textbf{LLM rewords stems}\\stems only, as JSON; it never
-  sees which option is right};
-\node[box, text width=3.6cm] (chk) at (11.6,-2.4) {\textbf{Stem checks}\\6--70 words; ends with ``?''; keeps
-  the message notation; does not contain the key};
-\node[data, text width=3.6cm] (qmd) at (11.6,-5.0) {\textbf{\texttt{questions.md}}\\protocol, honest events of
-  the attack, questions, answers, key sources};
-\draw[arr] (spec) -- (tmpl);
-\draw[arr] (goals) -- (tmpl);
-\draw[arr] (att) -- (tmpl);
-\draw[arr] (tmpl) -- node[lbl, sloped, above] {stems} (rw);
-\draw[arr] (rw) -- (chk);
-\draw[arr] (chk) -- node[lbl, right] {stem} (qmd);
-\draw[arr] (tmpl.south east) -- node[lbl, sloped, below, pos=0.4] {options and keys} (qmd.west);
-% BEST fix loop
-\node[box] (cand) at (0,-7.4) {\textbf{Candidate fix}\\add a principal's name inside the encryption of one
-  message};
-\node[box] (retr) at (4,-7.4) {\textbf{Re-translate}\\rules plus the cached gap answers; Z3};
-\node[ext] (rerun) at (8,-7.4) {\textbf{CPSA re-run}\\the violated goal's point of view};
-\node[box] (verd) at (12,-7.4) {\textbf{Verdict}\\holds: the key\\still fails: a distractor};
-\draw[arr] (att) -- node[lbl, right] {violated goal} (cand);
-\draw[arr] (cand) -- (retr);
-\draw[arr] (retr) -- (rerun);
-\draw[arr] (rerun) -- (verd);
-\draw[back] (verd.north) -- ++(0,0.55) -| node[lbl, pos=0.25, above] {BEST-fix options} (tmpl.south);
-\end{tikzpicture}
-\caption{The question generator. Options and keys come from the specification, the goal analysis and the attack
-trace. For the BEST-fix question, up to 12 candidate changes are each re-translated, checked by Z3 and re-run in
-CPSA. The key is a change that makes the goal hold, and each distractor is a change whose re-run still violates
-it. The model only rewords stems, and a stem that fails a check is replaced by its template stem.}
-\label{fig:questions}
-\end{figure}
-
-\begin{table}[t]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Question & Example (Needham--Schroeder) & Answer key and distractors \\
-\midrule
-Attack step & B accepts message 3 \texttt{(enc na a (pubk b))} as coming from A. Where did it come from? & Key:
-  the adversary took A's message 3 to \texttt{b-0} and changed \texttt{b-0} to \texttt{b}. Distractors: the claimed
-  sender sent it (no strand did); a replay of another message (that message differs); made up from scratch (it
-  carries A's fresh \texttt{na}). \\
-Requirement & Which requirement does the attack violate, and from whose point of view? & Key: authentication of
-  A to B. Distractors: goals the attack's shape does not violate. \\
-BEST fix & Which change would BEST ensure authentication of A to B? & Key: add B's name to message 6 (Lowe's fix),
-  found by CPSA re-runs. Each distractor's re-run still fails. \\
-Secrecy & Which of these values can the adversary learn: Na, Nb? & Key: only Nb. The options are sets of values;
-  the leak checks decide. \\
-Definition & Message 3 is \texttt{A -> B : \{Na, A\}KPb}. Write the matching events in both roles. & Key: the
-  \texttt{send} and \texttt{recv} events of the generated model. \\
-\bottomrule
-\end{tabularx}
-\caption{Question types. These are the questions \texttt{cpsa-tutor} wrote for Needham--Schroeder public key.}
-\label{tab:qtypes}
-\end{table}
-
-\begin{table}[t]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Component & What the language model does & What checks it \\
-\midrule
-Gap filling (\texttt{gaps.rs}) & picks one option per gap, after reasoning & the answer must name a listed option;
-  rewritten informal lines must parse and use only declared identifiers; one retry, then the default; the Z3
-  checker on the finished model \\
-Explainer (\texttt{explain.rs}) & writes one paragraph per goal & the paragraph must state its goal's verdict and
-  not contradict it; otherwise a paragraph built from the evidence is used \\
-Question stems (\texttt{questions.rs}) & rewords template stems & the stem checks of Figure~\ref{fig:questions};
-  options and keys never come from the model \\
-\midrule
-Everything else & nothing & deterministic code, Z3 and CPSA \\
-\bottomrule
-\end{tabularx}
-\caption{Where the language model is used. Every call is logged in \texttt{report.json}, with its prompt,
-reasoning trace, output, timing and whether the checks accepted it.}
-\label{tab:llm}
-\end{table}
-
-\subsection{Changes Since the Midterm Report}
-\label{sec:changes}
-
-Table~\ref{tab:changes} lists how the built system differs from the architecture in the midterm report. The
-largest change is that the scenario story is gone.
-
-We built the story stages and their checker, which tested coverage, order (with Z3) and names. The checker
-guaranteed the story's structure but not its content. In one accepted SPLICE/AS story, for example, the forged
-message 6 carried ``the one-time code `1' '', although \texttt{(cat n2 "1")} is $N_2 + 1$. The same story called
-the plaintext message 1 ``signed and sealed''.
-
-The story also cost more than half of the model time: 386 of 613 seconds in a Needham--Schroeder session. And no
-answer key depended on it. The questions now refer directly to the attack trace. With the story removed, the model
-time for that session fell from 613 seconds to 224, and a session takes about four minutes.
-
-\begin{table}[t]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-Midterm plan & Built system \\
-\midrule
-Z3 through its Python bindings & One Rust code base. Z3 runs through the \texttt{z3} crate, and the model runs in
-  process through llama.cpp, so the tool is a single binary plus CPSA. \\
-Scenario generator and checker (cast, narration; coverage, order and knowledge checks) & Removed. Questions are
-  built from the specification and the attack trace (Section~\ref{sec:attack}). The Z3 order check of stories was
-  removed with them. \\
-The model writes stems and options & The model rewords stems only. Options are generated symbolically, so that
-  each distractor is provably wrong. \\
-Step question about the story & Attack-step question about the shape, with three distractors that the shape
-  refutes. \\
-Three question types and a definition question & A secrecy question, keyed by the leak checks, was added. \\
-Unsat core sent back to the translator for repair & Not needed so far: the rules make all 44 translations
-  \texttt{sat}. A Z3 error stops \texttt{explain} mode. \\
-Few-shot examples in every prompt & Few-shot examples are in the gap-filling prompt. The other prompts share one
-  prefix (the protocol, requirements and claimed attacks), which is read once per session. \\
-\bottomrule
-\end{tabularx}
-\caption{Differences between the midterm architecture and the built system.}
-\label{tab:changes}
-\end{table}
+\paragraph{Changes since the midterm.} The system is one Rust code base: Z3 runs through the \texttt{z3} crate, and the
+model runs in process. We dropped the scenario story. Its stages and checker worked, but the checks guaranteed only
+structure (one accepted story called $N_2 + 1$ ``the one-time code `1' ''). The story also took 386 of 613 seconds
+of model time, and no answer key depended on it. The model now rewords stems but no longer writes options, and a
+secrecy question was added. The explainer is no longer in scope: the student gets each verdict with the evidence
+CPSA's shapes give for it. The planned unsat-core repair loop has not been needed, because the rules make all 44
+translations \texttt{sat}.
 
 % ---------------------------------------------------------------------------
 \section{Team Members}
 
-\subsection{Members and Contributions}
+\textbf{DeMarko Fulcher} is the only member and is responsible for all of the project: the dataset, the
+translator, the Z3 checker, the tool, the prompts, the evaluation, the demo and the presentation. Before the final milestone he will run the evaluation.
 
-This is a solo project. \textbf{DeMarko Fulcher} is responsible for all of it:
+\paragraph{Completed so far.}
 \begin{itemize}
-  \item the dataset;
-  \item the translator, the Z3 checker, the skeleton generator and the command-line tool;
-  \item the prompts;
-  \item the evaluation, the demo and the presentation.
+  \item \textbf{Dataset:} 44 SPORE protocols, extended with requirements and claimed attacks.
+  \item \textbf{Translator:} all 44 translate, pass Z3, and run in CPSA. 39 need only the rules. On the 12 gaps
+    in the other 5, the model matches the hand-decided reference on 11. 31 tests.
+  \item \textbf{Z3 checker:} 41 tests, including 25 seeded student mistakes. It accepts all 105 basic-algebra
+    inputs in CPSA's own test suite, so it has no false positives there.
+  \item \textbf{Skeletons:} the midterm report's 9 skeletons for Needham--Schroeder. Every skeleton generated for
+    the 44 protocols passes Z3.
+  \item \textbf{Command-line tool:} \texttt{explain} and \texttt{check} work end to end; 12 tests.
+  \item \textbf{Demonstrations:}
+    \begin{itemize}
+      \item Needham--Schroeder: Lowe's attack, and Lowe's fix as the only repair among 12 CPSA re-runs; Nb leaks.
+      \item SPLICE/AS: SPORE's key-substitution attack, and Hwang and Chen's fix \citep{hwang95}.
+    \end{itemize}
+  \item \textbf{Speed:} model time per session fell from 1347 to 224 seconds; a session takes about four minutes
+    on a laptop CPU.
 \end{itemize}
-Before the final milestone, he will run the evaluation, record the demo, and prepare the presentation and the
-final report.
 
-\subsection{Completed So Far}
+\paragraph{Still left to do.}
 \begin{itemize}
-  \item \textbf{Dataset.} 44 SPORE protocols, extended with requirements and claimed attacks, are in
-    \texttt{data/spore/}.
-  \item \textbf{Translator.}
+  \item \textbf{Evaluation} (as planned in the midterm report):
     \begin{itemize}
-      \item All 44 protocols translate, pass the Z3 checker, and load and run in CPSA.
-      \item 39 protocols need only the rules. The other 5 have 12 gaps in all, and the model's answer matches the
-        hand-decided reference on 11 of them.
-      \item 31 tests.
-    \end{itemize}
-  \item \textbf{Z3 checker.}
-    \begin{itemize}
-      \item 41 tests. They include 25 seeded student mistakes, each reported with the right check, location,
-        message and hint.
-      \item On CPSA's own test suite, the checker accepts all 105 inputs that use the basic algebra, so it has no
-        false positives there. It reports the other 24 as unsupported.
-    \end{itemize}
-  \item \textbf{Skeleton generator.} It produces the midterm report's 9 skeletons for Needham--Schroeder. Every
-    skeleton it generates for the 44 protocols passes the Z3 checker.
-  \item \textbf{Command-line tool.}
-    \begin{itemize}
-      \item \texttt{cpsa-tutor explain} and \texttt{cpsa-tutor check} work end to end; 12 tests.
-      \item Without the model (\opt{no-llm}), every stage runs in seconds, using templates in place of the
-        model's prose.
-    \end{itemize}
-  \item \textbf{Demonstrations} (Table~\ref{tab:demos}). Needham--Schroeder reproduces Lowe's attack and Lowe's fix
-    \citep{lowe96}. SPLICE/AS reproduces the key-substitution attack in SPORE and Hwang and Chen's fix
-    \citep{hwang95}.
-  \item \textbf{Speed.} The model time for a Needham--Schroeder session fell from 1347 to 224 seconds, and the
-    wall-clock time from 22.6 to about four minutes. Four changes did this:
-    \begin{itemize}
-      \item per-task reasoning budgets;
-      \item reuse of the shared prompt prefix;
-      \item a disk cache of model answers;
-      \item removing the story.
+      \item compare the pipeline with the model alone on the protocols outside the few-shot families (load rate,
+        Z3 pass rate, same shapes as the reference);
+      \item check every answer key and distractor across those protocols;
+      \item rate a sample of questions by hand.
     \end{itemize}
 \end{itemize}
 
-\begin{table}[h]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-& Needham--Schroeder public key & SPLICE/AS \\
-\midrule
-Verdicts & B-to-A authentication fails (Lowe's attack); Nb leaks; the other goals hold & all four authentication goals
-  and the secrecy of N2 fail \\
-Attack-step key & A's message 3 re-encrypted for \texttt{b} & C's message 1 with \texttt{s} changed to
-  \texttt{s-0} \\
-BEST fix (CPSA re-runs) & add B's name to message 6, the only repair among 12 trials & add S's name to message 2,
-  the only repair among 6 trials \\
-\texttt{check} mode & --- & a model that writes \texttt{(pubk s)} for the certified key is flagged
-  \textsc{different}, because it hides the attack \\
-Session time & about 4 min & 4.4 min \\
-\bottomrule
-\end{tabularx}
-\caption{Results of the two demonstration sessions, on an 8-core laptop CPU.}
-\label{tab:demos}
-\end{table}
+\paragraph{LLM use statement.} We used Claude Opus 5.5 (Anthropic), through Claude Code, to write most of the Rust
+implementation and its tests, and to draft this supplement. We reviewed both. The implementation was checked by
+its test suites, by CPSA runs, and against published results. The system itself uses DeepSeek-R1-Distill-Llama-8B
+\citep{deepseek}.
 
-\subsection{Still Left To Do}
-\begin{itemize}
-  \item \textbf{Evaluation} (planned in the midterm report):
-    \begin{itemize}
-      \item Compare the pipeline with the model alone on the protocols outside the few-shot families. Measure how
-        often models load, pass Z3, and give the same shapes as the reference models.
-      \item Run \texttt{explain} on every such protocol and confirm automatically that every answer key is right
-        and every distractor wrong.
-      \item Rate a sample of explanations and questions by hand.
-    \end{itemize}
-  \item \textbf{Dataset.} Verify the requirements and claimed attacks of the 22 SPORE entries flagged in the
-    midterm report.
-  \item \textbf{Explainer.} Its check covers only the verdict. A paragraph can still be wrong in its details, for
-    example by blaming the wrong key. We plan a symbolic check of the names and keys each paragraph mentions.
-  \item \textbf{Timeouts.} Goals whose CPSA runs time out (Bull, SK3, Neumann--Stubblebine and a few others) are
-    reported as inconclusive. We will try longer limits for those protocols.
-  \item \textbf{Final deliverables.} A backup demo video, the presentation, and the final report.
-\end{itemize}
-
-% ---------------------------------------------------------------------------
-\section{LLM Use Statement}
-
-We used Claude Opus 5.5 (Anthropic), through Claude Code, to write most of the Rust implementation described here:
-the translator, the Z3 checker, the tutor, and their tests. We also used it to draft this supplement. We reviewed
-the code and the text.
-
-The implementation was checked by its test suites, by the CPSA runs reported above, and against published results:
-Lowe's attack and fix, and Hwang and Chen's fix for SPLICE/AS. The neurosymbolic generation inside the system uses
-DeepSeek-R1-Distill-Llama-8B \citep{deepseek}.
-
-% ---------------------------------------------------------------------------
+{\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
 \bibitem[DeepSeek-AI(2025)]{deepseek}
 DeepSeek-AI. (2025). DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement learning.
 \url{https://arxiv.org/abs/2501.12948}
 
 \bibitem[de Moura \& Bj{\o}rner(2008)]{z3}
-de Moura, L., \& Bj{\o}rner, N. (2008). Z3: An efficient SMT solver. \emph{Tools and Algorithms for the
-Construction and Analysis of Systems (TACAS 2008)}, \emph{4963}, 337--340.
+de Moura, L., \& Bj{\o}rner, N. (2008). Z3: An efficient SMT solver. \emph{TACAS 2008}, \emph{4963}, 337--340.
 
 \bibitem[Hwang \& Chen(1995)]{hwang95}
 Hwang, T., \& Chen, Y.-H. (1995). On the security of SPLICE/AS: The authentication system in WIDE Internet.
@@ -617,11 +289,13 @@ Laboratoire Sp\'ecification et V\'erification. (n.d.). SPORE: Security protocols
 \url{http://www.lsv.fr/Software/spore/}
 
 \bibitem[Lowe(1996)]{lowe96}
-Lowe, G. (1996). Breaking and fixing the Needham-Schroeder public-key protocol using FDR. \emph{Tools and Algorithms
-for the Construction and Analysis of Systems (TACAS 1996)}, \emph{1055}, 147--166.
+Lowe, G. (1996). Breaking and fixing the Needham-Schroeder public-key protocol using FDR. \emph{TACAS 1996},
+\emph{1055}, 147--166.
+
 \bibitem[Ramsdell \& Guttman(n.d.)]{cpsa}
 Ramsdell, J. D., \& Guttman, J. D. (n.d.). CPSA: The cryptographic protocol shapes analyzer.
 \url{https://github.com/mitre/cpsa}
 \end{thebibliography}
+}
 
 \end{document}

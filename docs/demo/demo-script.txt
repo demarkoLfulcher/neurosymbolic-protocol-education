@@ -1,0 +1,165 @@
+DEMO VIDEO SCRIPT: CPSA TUTOR (5 MINUTES)
+=========================================
+
+Three parts, following the assignment:
+
+1. Description (0:00-0:45)
+2. Algorithm explanation, with the code on screen (0:45-3:15)
+3. End-to-end example (3:15-5:00)
+
+Each segment lists three things:
+
+- SHOW: what is on screen;
+- RUN: the step of demo.sh, if any;
+- SAY: the narration, about 590 words in all. At a normal pace that fills about four minutes, which leaves time
+  for the commands to run.
+
+Before recording
+----------------
+
+    cd ~/Projects/neurosymbolic-protocol-education
+    cargo build --release                # target/release/cpsa-tutor; CPSA comes from ~/.cabal/bin/cpsa4
+    docs/demo/demo.sh 1 2 4 5 6          # rehearse: runs only the five steps this video uses
+
+- Model answers. They are cached in .llm-cache/, so each step finishes in a few seconds. The narration says the
+  answers are cached. If a step is slow during the rehearsal, it is filling the cache; that happens only once.
+- Editor tabs. Open these in VS Code, in this order:
+  - docs/supplement/groupN-supplement.pdf, page 2 (Figure 3.1);
+  - src/translator/llm/deepseek.rs;
+  - src/checker/solver.rs;
+  - tests/pipeline.rs;
+  - src/attack.rs;
+  - src/questions.rs.
+- Terminal. Use a large font (16 pt or more) and a window at least 120 columns wide.
+- Clean start. Delete out/demo/ before the real take.
+- Recording. Start the recording, then run: docs/demo/demo.sh 1 2 4 5 6
+
+Part 1: Description (0:00-0:45)
+-------------------------------
+
+SHOW: Figure 3.1 of the supplement.
+
+SAY:
+
+    Hi, I'm DeMarko Fulcher, and this is CPSA Tutor, a neurosymbolic study assistant for learning cryptographic
+    protocol analysis with CPSA.
+
+    You give it a text file with a protocol in the Alice-and-Bob notation of the SPORE repository. It gives you
+    back three text files: a CPSA model of the protocol, practice questions about the attacks CPSA finds, and
+    the answers, each with where its answer key came from.
+
+    Symbolic tools decide everything that's true. The language model only fills gaps, explains, and words
+    questions, and every output is checked. I picture students using it in a course like UMBC's Protocol Analysis
+    Lab, to practise before they write models of their own.
+
+Part 2: Algorithm explanation (0:45-3:15)
+-----------------------------------------
+
+The translator and the model (0:45-1:45)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RUN: step 1 (cpsa-tutor on Kerberos), then step 2 (the prompt for the key Ku).
+
+SAY:
+
+    The data is 44 SPORE protocols, which I extended with their requirements and the attacks claimed against them.
+    Type rules translate most of each protocol. Whatever they can't decide becomes a gap with a closed list of
+    options. Kerberos has three. Here's the real prompt for the key Ku: the protocol, the question, the options the
+    rules allow, and few-shot examples. The model must end with ANSWER and one option. A validator accepts only a
+    listed option, retries once, and then falls back to a default. On 12 gaps, the model matches my reference on 11.
+
+SHOW: src/translator/llm/deepseek.rs, the run function (line 189).
+
+SAY:
+
+    The model is DeepSeek-R1-Distill-Llama-8B, 4-bit, run in process through llama.cpp on my laptop. It's prompted
+    only. Each task has a cap on its reasoning, and answers are cached, which is why this demo replays in seconds.
+
+The Z3 checker (1:45-2:25)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SHOW: src/checker/solver.rs, enumerate_cores (line 212), then tests/pipeline.rs, z3_explains_a_name_used_as_a_key
+(line 74).
+
+SAY:
+
+    Before CPSA runs, every model goes through Z3. Each declaration and each use of a variable is a labelled
+    constraint over CPSA's sorts. When Z3 says unsat, I take the unsat core and minimize it, so the error points at
+    the use, not the declaration. In this test, Bob encrypts with the name a, and the two-constraint core becomes a
+    plain-language error with a hint: did you mean pubk a?
+
+Goals, attacks and questions (2:25-3:15)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SHOW: src/attack.rs at the key step (line 218), then src/questions.rs, fix_question (line 342).
+
+SAY:
+
+    A deterministic generator writes the skeletons, and CPSA runs on each one, using my local CPSA 4. Authentication
+    and secrecy goals come from the specification, and each verdict is read off CPSA's shapes. The model then
+    writes a paragraph per goal, and it's kept only if it states the computed verdict.
+
+    For questions, I find the adversary's key step in the attack shape. Every answer key is computed. For the
+    best-fix question, each option changes the protocol, and CPSA re-runs it: the right answer makes the goal hold,
+    and every distractor still fails. The model only rewords the question stems.
+
+Part 3: End-to-end example (3:15-5:00)
+--------------------------------------
+
+Needham-Schroeder, end to end (3:15-3:45)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RUN: step 4 (cpsa-tutor data/spore/nspk.txt).
+
+SAY:
+
+    Here's a full run on Needham-Schroeder public key. Six stages: translation, 9 skeletons, Z3, CPSA with 14
+    shapes, the explanation, and the questions. CPSA tried 12 fixes, and only adding B's name to message 6 works.
+    That's Lowe's fix. It wrote the model, the questions and the answers as separate files.
+
+The questions (3:45-4:20)
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RUN: step 5 (questions.txt).
+
+SAY:
+
+    The questions file starts with the protocol and the attack, but only the honest principals' events, so the
+    student has to work out what the adversary did. Question 1 asks where the message 3 that Bob received came
+    from. Then come the requirement it violates, the best fix, which nonces leak, and writing the CPSA events.
+
+The answers (4:20-4:50)
+~~~~~~~~~~~~~~~~~~~~~~~
+
+RUN: step 6 (answers.txt).
+
+SAY:
+
+    The answers are in their own file. For question 1, the adversary took Alice's message to b-0 and re-encrypted it
+    for b, which is Lowe's attack. Each answer says why, and where its key came from: the shape, the leak checks,
+    or the twelve CPSA re-runs.
+
+Wrap-up (4:50-5:00)
+~~~~~~~~~~~~~~~~~~~
+
+SAY:
+
+    Rules, Z3 and CPSA decide what's true, and the model only fills gaps, explains and words questions. The code is
+    on GitHub. Thanks for watching.
+
+Timing cheat sheet
+------------------
+
+  Part                           Start   demo.sh step
+  ----------------------------   -----   ------------
+  Description                    0:00    none
+  Translator and model           0:45    1, 2
+  Z3 checker                     1:45    none
+  Goals, attacks and questions   2:25    none
+  Needham-Schroeder, end to end  3:15    4
+  The questions                  3:45    5
+  The answers                    4:20    6
+  Wrap-up                        4:50    none
+
+To redo a part, list just its steps, for example: docs/demo/demo.sh 4 5 6
+Steps 3, 7 and 8 (the Kerberos model, the summary, the explainer's prompt) are extras for a longer video.

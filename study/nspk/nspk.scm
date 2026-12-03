@@ -1,5 +1,5 @@
 ;; Needham-Schroeder Public Key
-;; Translated from SPORE notation by spore2cpsa.
+;; Translated from SPORE notation by cpsa-tutor.
 (defprotocol nspk basic
   (defrole alice
     (vars (a b s name) (na nb text))

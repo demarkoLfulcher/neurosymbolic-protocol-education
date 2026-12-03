@@ -1,6 +1,5 @@
 (comment "CPSA 4.4.5")
 (comment "All input read from study/nspk/cpsa/05-combo-alice-bob.scm")
-(comment "Time limited to 30 seconds")
 (comment "Nonces checked first")
 
 (defprotocol nspk basic

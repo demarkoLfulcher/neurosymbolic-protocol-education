@@ -1,0 +1,82 @@
+Needham-Schroeder Public Key: questions
+=======================================
+
+The answers are in answers.txt.
+
+The protocol
+------------
+
+  A, B, S : Principal
+  Na, Nb : Nonce
+  KPa, KPb, KPs, KSa, KSb, KSs : Key
+  KPa, KSa : is a key pair
+  KPb, KSb : is a key pair
+  KPs, KSs : is a key pair
+  1. A -> S : A, B
+  2. S -> A : {KPb, B}KSs
+  3. A -> B : {Na, A}KPb
+  4. B -> S : B, A
+  5. S -> B : {KPa, A}KSs
+  6. B -> A : {Na, Nb}KPa
+  7. A -> B : {Nb}KPb
+
+Requirements (SPORE): Mutual authentication of A and B. The nonces Na and Nb must be known only by A
+and B.
+
+The attack CPSA found
+---------------------
+
+Shape 1 of "Point of view: bob" shows that this goal fails: Authentication of A to B: whenever B
+completes its run, A took part, agreeing on who both of them are. These are the honest principals'
+events, in an order the shape allows. A receive that no listed send matches was delivered by the
+adversary.
+
+   1. s receives message 1, apparently from a-0: (cat a-0 a)
+   2. a sends message 1 to s-0: (cat a b-0)
+   3. s sends message 2 to a-0: (enc (pubk a) a (privk s))
+   4. a receives message 2, apparently from s-0: (enc (pubk b-0) b-0 (privk s-0))
+   5. a sends message 3 to b-0: (enc na a (pubk b-0))
+   6. b receives message 3, apparently from a: (enc na a (pubk b))
+   7. b sends message 4 to s: (cat b a)
+   8. b receives message 5, apparently from s: (enc (pubk a) a (privk s))
+   9. b sends message 6 to a: (enc na nb (pubk a))
+  10. a receives message 6, apparently from b-0: (enc na nb (pubk a))
+  11. a sends message 7 to b-0: (enc nb (pubk b-0))
+  12. b receives message 7, apparently from a: (enc nb (pubk b))
+
+Questions
+---------
+
+Q1 (attack step). In the attack, B accepts message 3 (enc na a (pubk b)) as coming from A. Where did
+    it come from?
+    A. The adversary took a's message 3 to b-0, (enc na a (pubk b-0)), and changed b-0 to b
+    B. a sent it to b as message 3, exactly as received
+    C. The adversary replayed s's message 2, (enc (pubk a) a (privk s)), unchanged
+    D. The adversary made it up from scratch, using only values it chose itself
+
+Q2 (requirement). Which requirement does the attack violate, and from whose point of view?
+    A. Authentication of S to A: whenever A completes its run, S took part, agreeing on who both of
+       them are
+    B. Authentication of B to A: whenever A completes its run, B took part, agreeing on who both of
+       them are
+    C. Authentication of S to B: whenever B completes its run, S took part, agreeing on who both of
+       them are
+    D. Authentication of A to B: whenever B completes its run, A took part, agreeing on who both of
+       them are
+
+Q3 (BEST fix). Which change would BEST ensure: Authentication of A to B: whenever B completes its
+    run, A took part, agreeing on who both of them are?
+    A. Add B's name inside the encryption in message 6
+    B. Add A's name inside the encryption in message 2
+    C. Add S's name inside the encryption in message 2
+    D. Add S's name inside the encryption in message 3
+
+Q4 (secrecy). Which of these values can the adversary learn: Na, Nb?
+    A. Only Na
+    B. None of them
+    C. All of them: Na, Nb
+    D. Only Nb
+
+Q5 (definition). Message 3 is A -> B : {Na, A}KPb. Write the matching events in both roles.
+    (Open question: write your answer.)
+

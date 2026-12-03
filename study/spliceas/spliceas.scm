@@ -1,5 +1,5 @@
 ;; SPLICE/AS
-;; Translated from SPORE notation by spore2cpsa.
+;; Translated from SPORE notation by cpsa-tutor.
 (defprotocol spliceas basic
   (defrole c
     ;; pk-s = pk(S) as C receives it: the certificate does not name the owner, so it is just some key

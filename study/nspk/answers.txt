@@ -1,0 +1,74 @@
+Needham-Schroeder Public Key: answers
+=====================================
+
+Q1 (attack step)
+  Answer: A. The adversary took a's message 3 to b-0, (enc na a (pubk b-0)), and changed b-0 to b
+  Why: No strand sends (enc na a (pubk b)) in that form, so the adversary delivered it (e8). It is
+       a's message 3 (e7), (enc na a (pubk b-0)), with b-0 replaced by b. The adversary can open it
+       because the shape does not assume b-0's key secret: b-0 may be the adversary itself. It
+       carries na, a fresh value of an honest principal, so it was not made up from scratch. This is
+       how the adversary breaks the goal: Authentication of A to B: whenever B completes its run, A
+       took part, agreeing on who both of them are.
+  Key from: shape 1 of Point of view: bob: the receive at e9 has no matching send, and its message
+            is e7's with b-0 replaced by b.
+
+Q2 (requirement)
+  Answer: D. Authentication of A to B: whenever B completes its run, A took part, agreeing on who
+             both of them are
+  Why: Shape 1 (label 2) of Point of view: bob violates it; A's strand has b = b-0 where B's has b =
+       b.
+  Key from: goal g3 of the point-of-view analysis.
+
+Q3 (BEST fix)
+  Answer: A. Add B's name inside the encryption in message 6
+  Why: CPSA re-run on the modified protocol: all 1 shape(s) of Point of view: bob contain a matching
+       alice strand. Each other option was also re-run and still has a violating shape.
+  Key from: 12 CPSA re-runs of the bob point of view, one per option.
+
+Q4 (secrecy)
+  Answer: D. Only Nb
+  Why: Na: Leak check: na has no shape: na cannot leak; Nb: Leak check: nb has a shape (label 4):
+       the listener hears nb.
+  Key from: the leak-check runs of CPSA, one per value.
+
+Q5 (definition)
+  Answer:
+    In role alice: (send (enc (cat na a) (pubk b)))
+    In role bob: (recv (enc (cat na a) (pubk b)))
+  Key from: the generated CPSA model.
+
+BEST-fix trials (CPSA re-runs)
+------------------------------
+
+  Add A's name inside the encryption in message 2              fails
+  Add S's name inside the encryption in message 2              fails
+  Add S's name inside the encryption in message 3              fails
+  Add B's name inside the encryption in message 3              fails
+  Add S's name inside the encryption in message 5              fails
+  Add B's name inside the encryption in message 5              fails
+  Add A's name inside the encryption in message 6              fails
+  Add S's name inside the encryption in message 6              fails
+  Add B's name inside the encryption in message 6              holds
+  Add A's name inside the encryption in message 7              fails
+  Add S's name inside the encryption in message 7              fails
+  Add B's name inside the encryption in message 7              fails
+
+The attack, with the adversary's steps
+--------------------------------------
+
+   e1: the adversary delivers message 1 to s: (cat a-0 a)
+   e2: s receives message 1, apparently from a-0: (cat a-0 a)
+   e3: a sends message 1 to s-0: (cat a b-0)
+   e4: s sends message 2 to a-0: (enc (pubk a) a (privk s))
+   e5: the adversary delivers message 2 to a: (enc (pubk b-0) b-0 (privk s-0))
+   e6: a receives message 2, apparently from s-0: (enc (pubk b-0) b-0 (privk s-0))
+   e7: a sends message 3 to b-0: (enc na a (pubk b-0))
+   e8: the adversary delivers message 3 to b: (enc na a (pubk b))
+   e9: b receives message 3, apparently from a: (enc na a (pubk b))
+  e10: b sends message 4 to s: (cat b a)
+  e11: b receives message 5, apparently from s: (enc (pubk a) a (privk s))
+  e12: b sends message 6 to a: (enc na nb (pubk a))
+  e13: a receives message 6, apparently from b-0: (enc na nb (pubk a))
+  e14: a sends message 7 to b-0: (enc nb (pubk b-0))
+  e15: the adversary delivers message 7 to b: (enc nb (pubk b))
+  e16: b receives message 7, apparently from a: (enc nb (pubk b))

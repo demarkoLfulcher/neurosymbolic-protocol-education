@@ -1,6 +1,5 @@
 (comment "CPSA 4.4.5")
 (comment "All input read from study/spliceas/cpsa/09-leak-n2.scm")
-(comment "Time limited to 30 seconds")
 (comment "Nonces checked first")
 
 (defprotocol spliceas basic

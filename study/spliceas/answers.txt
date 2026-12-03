@@ -1,0 +1,58 @@
+SPLICE/AS: answers
+==================
+
+Q1 (attack step)
+  Answer: A. The adversary took c's message 1 to as, (cat c s n1), and changed s to s-0
+  Why: No strand sends (cat c s-0 n1) in that form, so the adversary delivered it (e2). It is c's
+       message 1 (e1), (cat c s n1), with s replaced by s-0. It carries n1, a fresh value of an
+       honest principal, so it was not made up from scratch. This is how the adversary breaks the
+       goal: Authentication of AS to C: whenever C completes its run, AS took part, agreeing on who
+       both of them are.
+  Key from: shape 1 of Point of view: c: the receive at e3 has no matching send, and its message is
+            e1's with s replaced by s-0.
+
+Q2 (requirement)
+  Answer: A. Authentication of AS to C: whenever C completes its run, AS took part, agreeing on who
+             both of them are
+  Why: Shape 1 (label 1) of Point of view: c violates it; C's key pk-s, which C takes to be s's, is
+       (pubk s-0).
+  Key from: goal g1 of the point-of-view analysis.
+
+Q3 (BEST fix)
+  Answer: C. Add S's name inside the encryption in message 2
+  Why: CPSA re-run on the modified protocol: all 3 shape(s) of Point of view: c contain a matching
+       as strand. Each other option was also re-run and still has a violating shape.
+  Key from: 6 CPSA re-runs of the c point of view, one per option.
+
+Q4 (secrecy)
+  Answer: A. Yes: an adversary listening on the network can learn N2
+  Why: N2: Leak check: n2 has a shape (label 2): the listener hears n2.
+  Key from: the leak-check runs of CPSA.
+
+Q5 (definition)
+  Answer:
+    In role c: (send (cat c s n1))
+    In role as: (recv (cat c s n1))
+  Key from: the generated CPSA model.
+
+BEST-fix trials (CPSA re-runs)
+------------------------------
+
+  Add S's name inside the encryption in message 2              holds
+  Add AS's name inside the encryption in message 3             fails
+  Add S's name inside the encryption in message 3              fails
+  Add C's name inside the encryption in message 5              fails
+  Add C's name inside the encryption in message 6              fails
+  Add AS's name inside the encryption in message 6             fails
+
+The attack, with the adversary's steps
+--------------------------------------
+
+   e1: c sends message 1 to as: (cat c s n1)
+   e2: the adversary delivers message 1 to as: (cat c s-0 n1)
+   e3: as receives message 1, apparently from c: (cat c s-0 n1)
+   e4: as sends message 2 to c: (cat as (enc as c n1 (pubk s-0) (privk as)))
+   e5: c receives message 2, apparently from as: (cat as (enc as c n1 (pubk s-0) (privk as)))
+   e6: c sends message 3 to s: (cat c s (enc c t l (enc n2 (pubk s-0)) (privk c)))
+   e7: the adversary delivers message 6 to c: (cat s c (enc s n2 "1" (pubk c)))
+   e8: c receives message 6, apparently from s: (cat s c (enc s n2 "1" (pubk c)))

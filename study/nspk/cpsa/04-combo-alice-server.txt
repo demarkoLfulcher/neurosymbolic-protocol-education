@@ -1,7 +1,6 @@
 (comment "CPSA 4.4.5")
 (comment
   "All input read from study/nspk/cpsa/04-combo-alice-server.scm")
-(comment "Time limited to 30 seconds")
 (comment "Nonces checked first")
 
 (defprotocol nspk basic
