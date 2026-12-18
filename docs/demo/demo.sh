@@ -4,7 +4,7 @@
 #
 #   docs/demo/demo.sh            # all steps
 #   docs/demo/demo.sh 4          # start at step 4
-#   docs/demo/demo.sh 1 2 4 5 6  # only these steps (the 5-minute video)
+#   docs/demo/demo.sh 1 2 3 5 6 7  # only these steps (the 5-minute video)
 #
 # Uses target/release/cpsa-tutor (override with TUTOR=...), which finds CPSA
 # in ~/.cabal/bin. Output goes to out/demo/ (ignored by git).
@@ -47,6 +47,11 @@ fi
 if step "The prompt the model saw for the key Ku, and its answer"; then
   run "jq -r '.translation.gaps[] | select(.gap.id==\"key:Ku\") | .attempts[0].prompt' $OUT/kerberos/log.json"
   run "jq -r '.translation.gaps[] | select(.gap.id==\"key:Ku\") | .attempts[0] | \"accepted: \\(.accepted)   answer: \\(.answer)\"' $OUT/kerberos/log.json"
+fi
+
+if step "Z3 catches a mistake: message 6 encrypted with the name A, not A's key"; then
+  run "diff data/spore/nspk.txt docs/demo/nspk-name-as-key.txt"
+  run "$TUTOR docs/demo/nspk-name-as-key.txt -o $OUT/name-as-key"
 fi
 
 if step "The generated CPSA model"; then

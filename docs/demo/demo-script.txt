@@ -11,7 +11,7 @@ Each segment lists three things:
 
 - SHOW: what is on screen;
 - RUN: the step of demo.sh, if any;
-- SAY: the narration, about 570 words in all. At a normal pace that fills about four minutes, which leaves time
+- SAY: the narration, about 600 words in all. At a normal pace that fills about four minutes, which leaves time
   for the commands to run.
 
 Before recording
@@ -19,7 +19,7 @@ Before recording
 
     cd ~/Projects/neurosymbolic-protocol-education
     cargo build --release                # target/release/cpsa-tutor; CPSA comes from ~/.cabal/bin/cpsa4
-    docs/demo/demo.sh 1 2 4 5 6          # rehearse: runs only the five steps this video uses
+    docs/demo/demo.sh 1 2 3 5 6 7        # rehearse: runs only the six steps this video uses
 
 - Model answers. They are cached in .llm-cache/, so each step finishes in a few seconds. The narration says the
   answers are cached. If a step is slow during the rehearsal, it is filling the cache; that happens only once.
@@ -27,12 +27,11 @@ Before recording
   - docs/supplement/groupN-supplement.pdf, page 2 (Figure 3.1);
   - src/translator/llm/deepseek.rs;
   - src/checker/solver.rs;
-  - tests/pipeline.rs;
   - src/attack.rs;
   - src/questions.rs.
 - Terminal. Use a large font (16 pt or more) and a window at least 120 columns wide.
 - Clean start. Delete out/demo/ before the real take.
-- Recording. Start the recording, then run: docs/demo/demo.sh 1 2 4 5 6
+- Recording. Start the recording, then run: docs/demo/demo.sh 1 2 3 5 6 7
 
 Part 1: Description (0:00-0:45)
 -------------------------------
@@ -75,32 +74,39 @@ SAY:
     The model is DeepSeek-R1-Distill-Llama-8B, 4-bit, run in process through llama.cpp on my laptop. It's prompted
     only. Each task has a cap on its reasoning, and answers are cached, which is why this demo replays in seconds.
 
-The Z3 checker (1:45-2:25)
+The Z3 checker (1:45-2:35)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-SHOW: src/checker/solver.rs, enumerate_cores (line 212), then tests/pipeline.rs, z3_explains_a_name_used_as_a_key
-(line 74).
+SHOW: src/checker/solver.rs, enumerate_cores (line 212).
 
 SAY:
 
     Before CPSA runs, every model goes through Z3. Each declaration and each use of a variable is a labelled
-    constraint over CPSA's sorts. When Z3 says unsat, I take the unsat core and minimize it, so the error points at
-    the use, not the declaration. In this test, Bob encrypts with the name a, and the two-constraint core becomes a
-    plain-language error with a hint: did you mean pubk a?
+    constraint over CPSA's sorts. When Z3 says unsat, I minimize the unsat core, so the error points at the use,
+    not the declaration.
 
-Goals, attacks and questions (2:25-3:15)
+RUN: step 3 (the diff, then cpsa-tutor on docs/demo/nspk-name-as-key.txt).
+
+SAY:
+
+    Here's Needham-Schroeder with one mistake: Bob encrypts message 6 with the name A instead of A's public key.
+    The translation goes through, but Z3 says unsat, and the error is in plain language: the role, the event, the
+    term, and what's wrong, a name used as a key. Then a hint: did you mean pubk a? Names are public, so the
+    adversary could decrypt it. The tool stops here, before CPSA ever runs on a broken model.
+
+Goals, attacks and questions (2:35-3:15)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 SHOW: src/attack.rs at the key step (line 218), then src/questions.rs, fix_question (line 342).
 
 SAY:
 
-    A deterministic generator writes the skeletons, and CPSA runs on each one, using my local CPSA 4. Authentication
-    and secrecy goals come from the specification, and each verdict, with its evidence, is read off CPSA's shapes.
+    A generator writes the skeletons, and my local CPSA 4 runs each one. The goals come from the specification,
+    and each verdict is read off CPSA's shapes.
 
     For questions, I find the adversary's key step in the attack shape. Every answer key is computed. For the
-    best-fix question, each option changes the protocol, and CPSA re-runs it: the right answer makes the goal hold,
-    and every distractor still fails. The model only rewords the question stems.
+    best-fix question, CPSA re-runs each option: the right answer makes the goal hold, and every distractor still
+    fails. The model only rewords the question stems.
 
 Part 3: End-to-end example (3:15-5:00)
 --------------------------------------
@@ -108,7 +114,7 @@ Part 3: End-to-end example (3:15-5:00)
 Needham-Schroeder, end to end (3:15-3:45)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RUN: step 4 (cpsa-tutor data/spore/nspk.txt).
+RUN: step 5 (cpsa-tutor data/spore/nspk.txt).
 
 SAY:
 
@@ -119,7 +125,7 @@ SAY:
 The questions (3:45-4:20)
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-RUN: step 5 (questions.txt).
+RUN: step 6 (questions.txt).
 
 SAY:
 
@@ -130,7 +136,7 @@ SAY:
 The answers (4:20-4:50)
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-RUN: step 6 (answers.txt).
+RUN: step 7 (answers.txt).
 
 SAY:
 
@@ -153,12 +159,12 @@ Timing cheat sheet
   ----------------------------   -----   ------------
   Description                    0:00    none
   Translator and model           0:45    1, 2
-  Z3 checker                     1:45    none
-  Goals, attacks and questions   2:25    none
-  Needham-Schroeder, end to end  3:15    4
-  The questions                  3:45    5
-  The answers                    4:20    6
+  Z3 checker                     1:45    3
+  Goals, attacks and questions   2:35    none
+  Needham-Schroeder, end to end  3:15    5
+  The questions                  3:45    6
+  The answers                    4:20    7
   Wrap-up                        4:50    none
 
-To redo a part, list just its steps, for example: docs/demo/demo.sh 4 5 6
-Steps 3, 7 and 8 (the Kerberos model, the summary, the question-stem prompt) are extras for a longer video.
+To redo a part, list just its steps, for example: docs/demo/demo.sh 5 6 7
+Steps 4, 8 and 9 (the Kerberos model, the summary, the question-stem prompt) are extras for a longer video.
